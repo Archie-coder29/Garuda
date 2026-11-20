@@ -1,0 +1,167 @@
+<?php
+session_start();
+require 'koneksi.php';
+
+// Published articles, newest first
+$artikel = mysqli_query($conn, "SELECT * FROM articles WHERE LOWER(status) = 'published' ORDER BY tanggal_rilis DESC");
+$articles = [];
+if ($artikel) { while ($a = mysqli_fetch_assoc($artikel)) { $articles[] = $a; } }
+
+$featured = count($articles) > 0 ? $articles[0] : null;
+
+function penulisInitials($nama) {
+    $parts = preg_split('/\s+/', trim($nama));
+    $first = isset($parts[0][0]) ? $parts[0][0] : '';
+    $second = isset($parts[1][0]) ? $parts[1][0] : '';
+    return strtoupper($first . $second);
+}
+function readTime($konten) {
+    $words = str_word_count(strip_tags($konten));
+    return max(1, (int) ceil($words / 200)) . ' min';
+}
+// Where should this article link to? External URL if set, else internal reader.
+function articleLink($a) {
+    if (!empty($a['external_url'])) { return htmlspecialchars($a['external_url']); }
+    return 'news.php?id=' . (int) $a['id'];
+}
+function articleTarget($a) {
+    return !empty($a['external_url']) ? ' target="_blank" rel="noopener"' : '';
+}
+
+$PAGE_TITLE = 'News & Parenting Tips - Wooden Educational Toys | Toko Mainan Garuda';
+$META_DESC = 'Parenting tips, Montessori guides, and reviews of non-toxic wooden educational toys for every age. Insights from Indonesian toy artisans.';
+$META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how to choose safe toys for babies, age-appropriate toys for children, wooden educational toys, parenting tips';
+$BASE = '';
+$ACTIVE = 'news';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<?php include 'partials/head.php'; ?>
+</head>
+<body class="bg-background font-body-md text-body-md text-on-surface antialiased">
+<script>window.BASE = ''; window.IS_LOGGED_IN = <?= isset($_SESSION['user_id']) ? 'true' : 'false' ?>;</script>
+
+<?php include 'partials/customer_header.php'; ?>
+
+<main class="w-full bg-background min-h-screen pt-20">
+<div class="flex flex-col w-full">
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[840px] h-[340px] bg-gradient-to-b from-primary-container/15 via-primary-fixed/20 to-transparent blur-3xl pointer-events-none -z-10"></div>
+
+<div class="w-full max-w-7xl mx-auto px-gutter py-8 md:py-12 flex flex-col gap-space-xl">
+
+<section class="flex flex-col gap-space-sm max-w-4xl">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-outline">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="home.php"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
+<span class="text-outline-variant font-normal">/</span>
+<span class="text-primary font-semibold">News</span>
+</nav>
+<div class="inline-flex items-center gap-2 pt-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Jurnal Tumbuh Kembang &amp; Kriya Kayu</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Edukasi &amp; Jurnal Mainan Garuda</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed max-w-3xl">
+Inspirasi pengasuhan ramah anak, panduan stimulasi motorik, dan ulasan mendalam seputar mainan kayu ramah lingkungan hasil kreasi pengrajin terampil Nusantara.
+</p>
+<!-- News search -->
+<div class="relative max-w-lg mt-2">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search news..." type="text">
+</div>
+</section>
+
+<?php if ($featured): ?>
+<section class="relative bg-surface-container-lowest rounded-lg p-space-md md:p-space-lg lg:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.04)]">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-10 items-center">
+<a href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?> class="lg:col-span-7 relative group overflow-hidden rounded-lg aspect-[16/10] bg-surface-container-high shadow-[0_8px_24px_rgba(0,0,0,0.06)] block">
+<img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="<?= htmlspecialchars(!empty($featured['gambar']) ? 'Images/' . $featured['gambar'] : 'Images/logo.jpg') ?>" alt="<?= htmlspecialchars($featured['judul']) ?> - <?= htmlspecialchars($featured['kategori']) ?> article on wooden educational toys" onerror="this.src='Images/logo.jpg'">
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/40 via-transparent to-transparent"></div>
+<div class="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+<span class="bg-surface/95 backdrop-blur-md text-primary font-label-sm text-label-sm px-3.5 py-1.5 rounded-full shadow-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">eco</span><?= htmlspecialchars($featured['kategori']) ?></span>
+<?php if (!empty($featured['external_url'])): ?><span class="bg-primary/90 text-on-primary font-label-sm text-label-sm px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">open_in_new</span>External</span><?php endif; ?>
+</div>
+<div class="absolute bottom-4 left-4 bg-on-surface/75 backdrop-blur-md text-surface font-label-sm text-label-sm px-3 py-1 rounded-full flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">schedule</span><?= readTime($featured['konten']) ?> read</div>
+</a>
+<div class="lg:col-span-5 flex flex-col justify-center gap-space-md">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant flex-wrap">
+<span class="font-semibold text-primary"><?= date('d F Y', strtotime($featured['tanggal_rilis'])) ?></span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">verified_user</span><?= htmlspecialchars($featured['penulis']) ?></span>
+</div>
+<a class="group" href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?>><h2 class="font-headline-lg text-headline-lg text-on-surface group-hover:text-primary transition-colors tracking-tight leading-snug"><?= htmlspecialchars($featured['judul']) ?></h2></a>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed"><?= htmlspecialchars(mb_substr(strip_tags($featured['konten']), 0, 220)) ?><?= mb_strlen(strip_tags($featured['konten'])) > 220 ? '…' : '' ?></p>
+<div class="pt-2 flex items-center flex-wrap gap-space-md">
+<a class="inline-flex items-center gap-2 bg-primary text-on-primary font-label-lg text-label-lg px-6 py-3 rounded-full hover:bg-primary-container hover:text-on-primary-container transition-all shadow-[0_4px_16px_rgba(122,88,47,0.22)] transform hover:-translate-y-0.5 active:translate-y-0" href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?>>
+<span>Read More</span><span class="material-symbols-outlined text-[18px]"><?= !empty($featured['external_url']) ? 'open_in_new' : 'arrow_forward' ?></span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<?php endif; ?>
+
+<?php $grid = $featured ? array_slice($articles, 1) : $articles; ?>
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg" id="articlesGrid">
+<?php if (count($grid) > 0): ?>
+<?php foreach ($grid as $row):
+    $aimg = !empty($row['gambar']) ? 'Images/' . $row['gambar'] : 'Images/logo.jpg';
+?>
+<article class="news-item flex flex-col bg-surface-container-lowest rounded-lg p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgba(122,88,47,0.08)] transition-all duration-300 group" data-title="<?= htmlspecialchars(strtolower($row['judul']), ENT_QUOTES) ?>">
+<a href="<?= articleLink($row) ?>"<?= articleTarget($row) ?> class="relative w-full aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-high mb-4 block">
+<img class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src="<?= htmlspecialchars($aimg) ?>" alt="<?= htmlspecialchars($row['judul']) ?> - <?= htmlspecialchars($row['kategori']) ?> parenting and toy article" loading="lazy" onerror="this.src='Images/logo.jpg'">
+<div class="absolute top-3 left-3 flex items-center gap-1.5">
+<span class="bg-surface/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-3 py-1 rounded-full shadow-sm"><?= htmlspecialchars($row['kategori']) ?></span>
+<?php if (!empty($row['external_url'])): ?><span class="bg-primary/90 text-on-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">open_in_new</span></span><?php endif; ?>
+</div>
+</a>
+<div class="flex flex-col flex-1">
+<a class="mb-2" href="<?= articleLink($row) ?>"<?= articleTarget($row) ?>><h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug"><?= htmlspecialchars($row['judul']) ?></h3></a>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-6"><?= htmlspecialchars(mb_substr(strip_tags($row['konten']), 0, 160)) ?><?= mb_strlen(strip_tags($row['konten'])) > 160 ? '…' : '' ?></p>
+<div class="mt-auto pt-4 border-t border-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs"><?= htmlspecialchars(penulisInitials($row['penulis'])) ?></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold"><?= htmlspecialchars($row['penulis']) ?></span>
+<span class="font-body-sm text-[11px] text-outline"><?= date('d M Y', strtotime($row['tanggal_rilis'])) ?></span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-outline font-label-sm text-label-sm"><span class="material-symbols-outlined text-[15px]">timer</span><span><?= readTime($row['konten']) ?></span></div>
+</div>
+</div>
+</article>
+<?php endforeach; ?>
+<?php elseif (!$featured): ?>
+<div class="col-span-full py-16 flex flex-col items-center justify-center text-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[48px] text-outline">article</span>
+<p class="font-body-md">No articles have been published yet.</p>
+</div>
+<?php endif; ?>
+</section>
+
+<div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant">No news matches your search.</div>
+
+</div>
+</div>
+</div>
+</main>
+
+<?php include 'partials/customer_footer.php'; ?>
+<?php include 'partials/news_translate.php'; ?>
+
+<script src="assets/cart.js"></script>
+<script>
+document.getElementById('newsSearch')?.addEventListener('input', function (e) {
+  const q = e.target.value.toLowerCase();
+  let visible = 0;
+  document.querySelectorAll('.news-item').forEach(card => {
+    const match = (card.dataset.title || '').includes(q);
+    card.style.display = match ? 'flex' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('newsEmpty').classList.toggle('hidden', visible !== 0 || q === '');
+});
+</script>
+</body>
+</html>

@@ -10,10 +10,8 @@ if (isset($_POST['register'])) {
     $telepon = $_POST['telepon'];
     $alamat = $_POST['alamat'];
     $email = $_POST['email_daftar'];
-    // Enkripsi password menggunakan fungsi bawaan PHP agar aman di database
     $password = password_hash($_POST['password_daftar'], PASSWORD_DEFAULT);
 
-    // Cek apakah email sudah pernah didaftarkan
     $cek_email = mysqli_query($conn, "SELECT email FROM users WHERE email = '$email'");
     if (mysqli_num_rows($cek_email) > 0) {
         $pesan = "<div class='alert alert-danger text-center small'>Email sudah terdaftar! Gunakan email lain.</div>";
@@ -28,6 +26,32 @@ if (isset($_POST['register'])) {
     }
 }
 
+// ===== PROSES RESET PASSWORD (Forgot Password) =====
+$show_reset = false;
+if (isset($_POST['reset_password'])) {
+    $show_reset = true;
+    $email = mysqli_real_escape_string($conn, $_POST['reset_email']);
+    $new = $_POST['reset_new'];
+    $confirm = $_POST['reset_confirm'];
+
+    if ($new !== $confirm) {
+        $pesan = "<div class='alert alert-danger text-center small'>Password confirmation does not match.</div>";
+    } elseif (strlen($new) < 4) {
+        $pesan = "<div class='alert alert-danger text-center small'>Password must be at least 4 characters.</div>";
+    } else {
+        $cek = mysqli_query($conn, "SELECT id FROM users WHERE email = '$email'");
+        if ($cek && mysqli_num_rows($cek) === 1) {
+            $hash = password_hash($new, PASSWORD_DEFAULT);
+            $uid = (int) mysqli_fetch_assoc($cek)['id'];
+            mysqli_query($conn, "UPDATE users SET password = '$hash' WHERE id = $uid");
+            $pesan = "<div class='alert alert-success text-center small'>Password reset successfully! Please sign in with your new password.</div>";
+            $show_reset = false;
+        } else {
+            $pesan = "<div class='alert alert-danger text-center small'>Email is not registered.</div>";
+        }
+    }
+}
+
 // ===== PROSES SIGN IN =====
 if (isset($_POST['login'])) {
     $email = $_POST['email'];
@@ -36,14 +60,17 @@ if (isset($_POST['login'])) {
     $query = mysqli_query($conn, "SELECT * FROM users WHERE email = '$email'");
     if (mysqli_num_rows($query) === 1) {
         $user = mysqli_fetch_assoc($query);
-        // Cek kecocokan password yang diketik dengan yang ada di database
+        
         if (password_verify($password, $user['password'])) {
-            // Jika cocok, simpan data ke dalam Session
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['nama'] = $user['nama_lengkap'];
             
-            // Pindahkan pengguna ke halaman beranda
-            header("Location: home.php");
+            // Redirect otomatis berdasarkan role
+            if (strtolower($user['role']) === 'admin') {
+                header("Location: admin/admin.php");
+            } else {
+                header("Location: home.php");
+            }
             exit;
         } else {
             $pesan = "<div class='alert alert-danger text-center small'>Password salah!</div>";
@@ -190,10 +217,31 @@ if (isset($_POST['login'])) {
                                 <input class="form-check-input" type="checkbox" id="rememberMe">
                                 <label class="form-check-label text-muted small" for="rememberMe">Remember me</label>
                             </div>
-                            <a href="#" class="text-decoration-none small" style="color: var(--primary-tan);">Forgot password?</a>
+                            <a href="#" onclick="toggleReset(event)" class="text-decoration-none small" style="color: var(--primary-tan);">Forgot password?</a>
                         </div>
                         <button type="submit" name="login" class="btn btn-custom w-100">Sign In</button>
                     </form>
+
+                    <!-- Forgot / Reset Password panel -->
+                    <div id="resetPanel" class="mt-4 pt-3 border-top" style="display: <?= $show_reset ? 'block' : 'none' ?>;">
+                        <h6 class="fw-bold mb-1">Reset Password</h6>
+                        <p class="text-muted small mb-3">Enter your registered email and a new password.</p>
+                        <form action="#" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Email Address</label>
+                                <input type="email" class="form-control" name="reset_email" placeholder="your@email.com" required value="<?= isset($_POST['reset_email']) ? htmlspecialchars($_POST['reset_email']) : '' ?>">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">New Password</label>
+                                <input type="password" class="form-control" name="reset_new" placeholder="New password" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Confirm New Password</label>
+                                <input type="password" class="form-control" name="reset_confirm" placeholder="Repeat new password" required>
+                            </div>
+                            <button type="submit" name="reset_password" class="btn btn-custom w-100">Reset Password</button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Form Sign Up -->
@@ -240,5 +288,12 @@ if (isset($_POST['login'])) {
 
     <!-- Bootstrap Script untuk fungsionalitas Tabs -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function toggleReset(e) {
+        e.preventDefault();
+        const p = document.getElementById('resetPanel');
+        p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+    }
+    </script>
 </body>
 </html>
