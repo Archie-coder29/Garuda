@@ -50,3 +50,11 @@ function payment_status_meta($status_bayar) {
         default:        return ['label' => ucfirst($status_bayar), 'color' => 'bg-surface-container text-on-surface-variant', 'icon' => 'help'];
     }
 }
+
+/**
+ * Deterministic virtual-account number for a transaction: bank prefix + zero-padded invoice id.
+ * Same invoice always yields the same VA number, so it can be regenerated without storage if needed.
+ */
+function build_va_number($prefix, $trx_id) {
+    return $prefix . str_pad((string) $trx_id, 10, '0', STR_PAD_LEFT);
+}
