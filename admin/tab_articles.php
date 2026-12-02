@@ -1,310 +1,405 @@
 <?php
-/**
- * ARTICLES MANAGEMENT TAB (PARTIAL)
- * Included by admin.php inside the `case 'articles':` branch.
- */
+session_start();
+require '../koneksi.php';
 
-// Determine if we are editing an existing article
-$edit_mode = false;
-$edit_data = [
-    'id'           => '',
-    'judul'        => '',
-    'slug'         => '',
-    'kategori'     => '',
-    'penulis'      => '',
-    'tags'         => '',
-    'gambar'       => '',
-    'alt_gambar'   => '',
-    'konten'       => '',
-    'status'       => 'draft',
-    'external_url' => '',
-];
-
-if (isset($_GET['edit'])) {
-    $edit_id = (int) $_GET['edit'];
-    $edit_res = mysqli_query($conn, "SELECT * FROM articles WHERE id = '$edit_id'");
-    if ($edit_res && mysqli_num_rows($edit_res) > 0) {
-        $edit_mode = true;
-        $edit_data = array_merge($edit_data, mysqli_fetch_assoc($edit_res));
-    }
+// 1. AUTHORIZATION CHECK
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../login.php");
+    exit;
 }
+$user_id = $_SESSION['user_id'];
+$cek_admin = mysqli_query($conn, "SELECT role FROM users WHERE id = '$user_id'");
+$user_data = mysqli_fetch_assoc($cek_admin);
+
+if (strtolower($user_data['role']) !== 'admin') {
+    die("<h2 style='text-align:center; margin-top:50px;'>Access Denied. You are not an Admin!</h2>");
+}
+
+// Auto-ensure alt_gambar column exists on products & articles for SEO
+$chk_alt_prod = mysqli_query($conn, "SHOW COLUMNS FROM products LIKE 'alt_gambar'");
+if ($chk_alt_prod && mysqli_num_rows($chk_alt_prod) === 0) {
+    mysqli_query($conn, "ALTER TABLE products ADD COLUMN alt_gambar VARCHAR(255) DEFAULT NULL AFTER gambar");
+}
+$chk_alt_art = mysqli_query($conn, "SHOW COLUMNS FROM articles LIKE 'alt_gambar'");
+if ($chk_alt_art && mysqli_num_rows($chk_alt_art) === 0) {
+    mysqli_query($conn, "ALTER TABLE articles ADD COLUMN alt_gambar VARCHAR(255) DEFAULT NULL AFTER gambar");
+}
+
+// 2. PROCESS DELETE USER
+if (isset($_GET['delete_user'])) {
+    $id_hapus = (int)$_GET['delete_user'];
+    mysqli_query($conn, "DELETE FROM users WHERE id = '$id_hapus'");
+    header("Location: admin.php?tab=users");
+    exit;
+}
+
+// 3. PROCESS DELETE PRODUCT
+if (isset($_GET['delete_product'])) {
+    $id_produk = (int)$_GET['delete_product'];
+    mysqli_query($conn, "DELETE FROM products WHERE id = '$id_produk'");
+    header("Location: admin.php?tab=products");
+    exit;
+}
+
+// 4. PROCESS ADD PRODUCT
+if (isset($_POST['add_product'])) {
+    $nama      = mysqli_real_escape_string($conn, $_POST['product_name']);
+    $kategori  = mysqli_real_escape_string($conn, $_POST['category']);
+    $usia      = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
+    $harga     = str_replace('.', '', $_POST['price']);
+    $stok      = (int)$_POST['stock'];
+    $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
+    $alt_raw   = isset($_POST['alt_gambar']) ? trim($_POST['alt_gambar']) : '';
+    $alt_sql   = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['product_name']);
+
+    $gambar = 'default.jpg';
+
+    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['product_image'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to upload file. Please try again."));
+            exit;
+        }
+        if ($file['size'] > 2 * 1024 * 1024) {
+            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Image size exceeds 2 MB."));
+            exit;
+        }
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+
+        if (!isset($allowed[$mime])) {
+            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Unsupported format. Use JPG, PNG, WEBP, or GIF."));
+            exit;
+        }
+        $upload_dir = __DIR__ . '/../Images/';
+        if (!is_dir($upload_dir)) {
+            mkdir($upload_dir, 0777, true);
+        }
+        $ext = $allowed[$mime];
+        $new_name = 'product_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+
+        if (!move_uploaded_file($file['tmp_name'], $upload_dir . $new_name)) {
+            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to save file to the server."));
+            exit;
+        }
+        $gambar = $new_name;
+    }
+
+    $gambar_sql = mysqli_real_escape_string($conn, $gambar);
+    mysqli_query($conn, "INSERT INTO products (nama_produk, kategori, usia, harga, deskripsi, stok, gambar, alt_gambar) VALUES ('$nama', '$kategori', '$usia', '$harga', '$deskripsi', '$stok', '$gambar_sql', '$alt_sql')");
+    header("Location: admin.php?tab=products");
+    exit;
+}
+
+// 4b. PROCESS UPDATE PRODUCT (EDIT)
+if (isset($_POST['update_product'])) {
+    $id_edit   = (int)$_POST['product_id'];
+    $nama      = mysqli_real_escape_string($conn, $_POST['product_name']);
+    $kategori  = mysqli_real_escape_string($conn, $_POST['category']);
+    $usia      = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
+    $harga     = str_replace('.', '', $_POST['price']);
+    $stok      = (int)$_POST['stock'];
+    $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
+    $alt_raw   = isset($_POST['alt_gambar']) ? trim($_POST['alt_gambar']) : '';
+    $alt_sql   = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['product_name']);
+
+    $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT gambar FROM products WHERE id = '$id_edit'"));
+    $gambar = ($old && !empty($old['gambar'])) ? $old['gambar'] : 'default.jpg';
+
+    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['product_image'];
+        $redirect_err = "admin.php?tab=edit_product&id=$id_edit&upload_error=";
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            header("Location: " . $redirect_err . urlencode("Failed to upload file. Please try again."));
+            exit;
+        }
+        if ($file['size'] > 2 * 1024 * 1024) {
+            header("Location: " . $redirect_err . urlencode("Image size exceeds 2 MB."));
+            exit;
+        }
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+        if (!isset($allowed[$mime])) {
+            header("Location: " . $redirect_err . urlencode("Unsupported format. Use JPG, PNG, WEBP, or GIF."));
+            exit;
+        }
+        $upload_dir = __DIR__ . '/../Images/';
+        if (!is_dir($upload_dir)) {
+            mkdir($upload_dir, 0777, true);
+        }
+        $ext = $allowed[$mime];
+        $new_name = 'product_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], $upload_dir . $new_name)) {
+            header("Location: " . $redirect_err . urlencode("Failed to save file to the server."));
+            exit;
+        }
+        $gambar = $new_name;
+    }
+
+    $gambar_sql = mysqli_real_escape_string($conn, $gambar);
+    mysqli_query($conn, "UPDATE products SET nama_produk='$nama', kategori='$kategori', usia='$usia', harga='$harga', deskripsi='$deskripsi', stok='$stok', gambar='$gambar_sql', alt_gambar='$alt_sql' WHERE id='$id_edit'");
+    header("Location: admin.php?tab=products");
+    exit;
+}
+
+// 5. PROCESS DELETE ARTICLE
+if (isset($_GET['delete_article'])) {
+    $id_artikel = (int)$_GET['delete_article'];
+    mysqli_query($conn, "DELETE FROM articles WHERE id = '$id_artikel'");
+    header("Location: admin.php?tab=articles");
+    exit;
+}
+
+// 6. PROCESS SAVE ARTICLE (ADD / EDIT) + COVER UPLOAD & SEO ALT TEXT
+if (isset($_POST['save_article'])) {
+    $article_id   = isset($_POST['article_id']) ? (int)$_POST['article_id'] : 0;
+    $judul        = mysqli_real_escape_string($conn, $_POST['judul']);
+    $slug         = mysqli_real_escape_string($conn, $_POST['slug']);
+    $kategori     = mysqli_real_escape_string($conn, $_POST['kategori']);
+    $penulis      = mysqli_real_escape_string($conn, $_POST['penulis']);
+    $tags         = mysqli_real_escape_string($conn, $_POST['tags']);
+    $konten       = mysqli_real_escape_string($conn, $_POST['konten']);
+    $status       = mysqli_real_escape_string($conn, $_POST['status']);
+    $external_raw = isset($_POST['external_url']) ? trim($_POST['external_url']) : '';
+    $external_url = mysqli_real_escape_string($conn, $external_raw);
+    $alt_raw      = isset($_POST['alt_gambar']) ? trim($_POST['alt_gambar']) : '';
+    $alt_sql      = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['judul']);
+
+    $gambar = 'default_article.jpg';
+    if ($article_id > 0) {
+        $old_art = mysqli_fetch_assoc(mysqli_query($conn, "SELECT gambar FROM articles WHERE id = '$article_id'"));
+        if ($old_art && !empty($old_art['gambar'])) {
+            $gambar = $old_art['gambar'];
+        }
+    }
+
+    if (isset($_FILES['article_cover']) && $_FILES['article_cover']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['article_cover'];
+        $redirect_err = $article_id > 0
+            ? "admin.php?tab=articles&edit=$article_id&cover_error="
+            : "admin.php?tab=articles&cover_error=";
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            header("Location: " . $redirect_err . urlencode("Gagal mengunggah cover artikel."));
+            exit;
+        }
+        if ($file['size'] > 5 * 1024 * 1024) {
+            header("Location: " . $redirect_err . urlencode("Ukuran cover maksimal 5 MB."));
+            exit;
+        }
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+
+        if (!isset($allowed[$mime])) {
+            header("Location: " . $redirect_err . urlencode("Format harus JPG, PNG, WEBP, atau GIF."));
+            exit;
+        }
+        $upload_dir = __DIR__ . '/../Images/';
+        if (!is_dir($upload_dir)) {
+            mkdir($upload_dir, 0777, true);
+        }
+        $ext = $allowed[$mime];
+        $new_name = 'article_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], $upload_dir . $new_name)) {
+            header("Location: " . $redirect_err . urlencode("Gagal menyimpan file cover ke server."));
+            exit;
+        }
+        $gambar = $new_name;
+    }
+
+    $gambar_sql = mysqli_real_escape_string($conn, $gambar);
+
+    if ($article_id > 0) {
+        mysqli_query($conn, "UPDATE articles SET judul='$judul', slug='$slug', kategori='$kategori', penulis='$penulis', tags='$tags', gambar='$gambar_sql', alt_gambar='$alt_sql', konten='$konten', status='$status', external_url='$external_url' WHERE id='$article_id'");
+    } else {
+        mysqli_query($conn, "INSERT INTO articles (judul, slug, kategori, penulis, tags, gambar, alt_gambar, konten, status, external_url, tanggal_rilis) VALUES ('$judul', '$slug', '$kategori', '$penulis', '$tags', '$gambar_sql', '$alt_sql', '$konten', '$status', '$external_url', NOW())");
+    }
+    header("Location: admin.php?tab=articles");
+    exit;
+}
+
+// Refresh all order statuses based on real elapsed time before computing stats
+require __DIR__ . '/../order_status.php';
+refresh_all_order_statuses($conn);
+
+// 7. DASHBOARD STATS
+$query_sales = mysqli_query($conn, "SELECT SUM(total_harga) as pendapatan FROM transactions WHERE MONTH(tanggal_transaksi) = MONTH(CURRENT_DATE()) AND YEAR(tanggal_transaksi) = YEAR(CURRENT_DATE())");
+if($query_sales) {
+    $sales_data = mysqli_fetch_assoc($query_sales);
+    $total_sales = $sales_data['pendapatan'] ? $sales_data['pendapatan'] : 0;
+} else { $total_sales = 0; }
+
+$query_items = mysqli_query($conn, "SELECT SUM(total_item) as barang_laku FROM transactions");
+if($query_items) {
+    $items_data = mysqli_fetch_assoc($query_items);
+    $total_items = $items_data['barang_laku'] ? $items_data['barang_laku'] : 0;
+} else { $total_items = 0; }
+
+// TAB ROUTING
+$active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
 ?>
 
-<!-- Header -->
-<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg pb-space-xs">
-    <div class="flex flex-col gap-space-xs">
-        <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Konten &amp; Publikasi</span>
-        <h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Kelola Artikel &amp; Berita</h1>
-    </div>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Garuda Merchant Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+    tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#1a1c1a", "inverse-surface": "#303030", "secondary-fixed": "#d2e5f6", "on-surface-variant": "#4f453b", "surface-container-lowest": "#ffffff", "surface-container": "#f0eded", "on-primary-fixed": "#2b1700", "on-primary-container": "#4f320d", "primary-container": "#c49a6c", "primary": "#7a582f", "surface-tint": "#7a582f", "outline-variant": "#d3c4b7", "on-secondary-fixed-variant": "#374956", "on-surface": "#1b1c1c", "error-container": "#ffdad6", "on-primary": "#ffffff", "surface-dim": "#dcd9d9", "tertiary": "#5e5f5d", "surface-container-high": "#eae8e7", "background": "#fbf9f8", "on-background": "#1b1c1c", "surface-variant": "#e4e2e1", "primary-fixed-dim": "#ecbe8e", "surface-bright": "#fbf9f8", "on-primary-fixed-variant": "#5f401a", "on-error": "#ffffff", "surface-container-low": "#f6f3f2", "on-secondary-container": "#536573", "secondary": "#4f616f", "surface": "#fbf9f8", "on-tertiary-container": "#373937", "on-secondary": "#ffffff", "tertiary-fixed": "#e3e2e0", "on-tertiary-fixed-variant": "#464745", "error": "#ba1a1a", "surface-container-highest": "#e4e2e1", "inverse-primary": "#ecbe8e", "primary-fixed": "#ffddba", "inverse-on-surface": "#f3f0f0", "on-tertiary": "#ffffff", "secondary-container": "#cfe2f3", "tertiary-container": "#a2a29f", "on-error-container": "#93000a", "outline": "#81756a", "on-secondary-fixed": "#0a1d29", "secondary-fixed-dim": "#b6c9d9", "tertiary-fixed-dim": "#c7c6c4" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-md": "1rem", "margin": "2rem", "gutter-mobile": "1rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "gutter": "1.5rem" }, "fontFamily": { "label-sm": ["Outfit"], "headline-xl-mobile": ["Outfit"], "body-sm": ["Outfit"], "headline-lg-mobile": ["Outfit"], "label-md": ["Outfit"], "body-md": ["Outfit"], "label-lg": ["Outfit"], "headline-md": ["Outfit"], "body-lg": ["Outfit"], "headline-sm": ["Outfit"], "headline-lg": ["Outfit"], "headline-xl": ["Outfit"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.005em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } }
+    </script>
+    <style>
+        html, body { margin: 0; padding: 0; }
+        body { overscroll-behavior: none; }
+        main > :first-child { margin-top: 0 !important; }
+        main > :last-child { margin-bottom: 0 !important; }
+        ::-webkit-scrollbar { display: none; }
+        aside { box-shadow: 2px 0 14px rgba(0,0,0,.04); }
+        header { box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+        table { box-shadow: 0 2px 10px rgba(27,28,28,.04); border-radius: 12px; overflow: hidden; }
+        button:not(:disabled) { box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        select, input[type="text"], input[type="number"], input[type="url"] { box-shadow: 0 1px 2px rgba(0,0,0,.04) inset; }
+    </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
 
-<!-- ADD / EDIT ARTICLE FORM -->
-<div class="bg-surface-container-lowest rounded-[20px] p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.03)] flex flex-col gap-space-lg">
-    <div class="flex items-center gap-2 pb-space-xs border-b border-surface-container">
-        <span class="material-symbols-outlined text-primary text-[22px]"><?= $edit_mode ? 'edit_note' : 'post_add' ?></span>
-        <h2 class="font-headline-sm text-on-surface"><?= $edit_mode ? 'Edit Artikel' : 'Tulis Artikel Baru' ?></h2>
-    </div>
-
-    <?php $cover_err = isset($_GET['cover_error']) ? $_GET['cover_error'] : ''; ?>
-    <form method="POST" action="admin.php?tab=articles" enctype="multipart/form-data" class="flex flex-col gap-space-md">
-        <?php if ($edit_mode): ?>
-            <input type="hidden" name="article_id" value="<?= (int) $edit_data['id'] ?>"/>
-        <?php endif; ?>
-
-        <!-- Cover / header image + SEO Alt Text -->
-        <div class="flex flex-col gap-2">
-            <label class="font-label-md font-semibold flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[18px] text-primary">image</span>
-                <span>Gambar Header / Cover Artikel</span>
-            </label>
-            <?php if ($cover_err): ?>
-            <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md">
-                <span class="material-symbols-outlined text-[18px]">error</span><span><?= htmlspecialchars($cover_err) ?></span>
+<!-- SIDEBAR -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="px-space-lg pt-5 pb-2 flex items-center gap-3">
+            <img src="../Images/logo.png"
+                 onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../Images/logo.jpg';}else if(this.dataset.t==1){this.dataset.t=2;this.src='../Images/logo.jpeg';}"
+                 alt="Toko Mainan Garuda"
+                 class="w-10 h-10 rounded-xl object-cover shrink-0">
+            <div class="flex flex-col min-w-0">
+                <span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight leading-tight truncate">Garuda Toys</span>
+                <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider leading-tight">Merchant Console</span>
             </div>
-            <?php endif; ?>
-            <div class="flex flex-col md:flex-row items-start gap-5">
-                <label for="article_cover" class="relative cursor-pointer border-2 border-dashed border-primary-container/40 hover:border-primary transition-all rounded-xl w-full md:w-72 h-44 bg-surface-container-low/50 flex items-center justify-center text-center overflow-hidden shrink-0">
-                    <?php
-                    $cur_cover = (!empty($edit_data['gambar']) && $edit_data['gambar'] !== 'default_article.jpg') ? '../Images/' . $edit_data['gambar'] : '';
-                    $cur_alt   = !empty($edit_data['alt_gambar']) ? $edit_data['alt_gambar'] : $edit_data['judul'];
-                    ?>
-                    <img id="coverPreview" src="<?= htmlspecialchars($cur_cover) ?>" alt="<?= htmlspecialchars($cur_alt ?: 'Cover preview') ?>" class="<?= $cur_cover ? '' : 'hidden' ?> absolute inset-0 w-full h-full object-cover" onerror="this.classList.add('hidden')"/>
-                    <div id="coverPlaceholder" class="<?= $cur_cover ? 'hidden' : '' ?> flex flex-col items-center gap-1.5 text-on-surface-variant p-3">
-                        <span class="material-symbols-outlined text-[32px] text-primary">add_photo_alternate</span>
-                        <span class="font-label-sm">Klik untuk unggah cover</span>
-                        <span class="font-body-sm text-outline text-[11px]">JPG, PNG, WEBP, GIF (maks 5MB)</span>
-                    </div>
-                </label>
-                <input id="article_cover" name="article_cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="previewCover(event)"/>
+        </div>
+        <div class="px-space-md" style="margin-top:0 !important;">
+            <nav class="flex flex-col gap-1" style="margin-top:0 !important; padding-top:0 !important;">
+                <a href="?tab=dashboard" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]">dashboard</span><span>Overview</span>
+                </a>
+                <a href="?tab=products" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= ($active_tab == 'products' || $active_tab == 'add_product' || $active_tab == 'edit_product') ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Manage Products</span>
+                </a>
+                <a href="?tab=users" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'users' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]">group</span><span>Manage Users</span>
+                </a>
+                <a href="?tab=articles" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'articles' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]">article</span><span>Manage Articles</span>
+                </a>
+                <a href="?tab=transactions" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'transactions' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
+                    <span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Transactions</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+    <div class="p-space-lg flex flex-col gap-space-sm">
+        <a class="flex items-center justify-between px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 font-label-md text-label-md" href="../home.php">
+            <span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">storefront</span><span>Visit Store</span></span>
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        </a>
+        <div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-[#4E9F3D]"></span><span>System Online • v2.4</span>
+        </div>
+    </div>
+</aside>
 
-                <div class="flex-1 w-full flex flex-col gap-3">
-                    <div class="font-body-sm text-on-surface-variant flex flex-col gap-1">
-                        <span>Gambar ini dipakai sebagai <strong>thumbnail di daftar berita</strong> dan <strong>header di halaman artikel</strong>.</span>
-                        <?php if ($edit_mode && $cur_cover): ?><span class="text-outline">Kosongkan unggahan jika ingin tetap memakai cover saat ini.</span><?php endif; ?>
-                    </div>
-
-                    <!-- SEO Alt Text for Header / Cover Image -->
-                    <div class="flex flex-col gap-1.5 pt-2 border-t border-surface-container">
-                        <label class="font-label-md font-semibold flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-[17px] text-primary">travel_explore</span>
-                            <span>Alt Text Gambar Header (SEO)</span>
-                        </label>
-                        <input name="alt_gambar" type="text" value="<?= htmlspecialchars($edit_data['alt_gambar']) ?>" placeholder="Contoh: Anak bermain balok kayu edukatif bersama orang tua di rumah" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none text-body-sm"/>
-                        <span class="font-label-sm text-outline">Deskripsi gambar header untuk Google Image Search &amp; aksesibilitas. Otomatis memakai Judul Artikel jika dikosongkan.</span>
-                    </div>
+<div class="pl-72">
+    <!-- TOP NAVBAR -->
+    <header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40">
+        <div class="h-16 w-full px-space-xl flex items-center justify-between gap-space-md">
+            <div class="flex items-center flex-1 max-w-md">
+                <div class="relative w-full flex items-center">
+                    <span class="material-symbols-outlined absolute left-space-md text-on-surface-variant text-[20px]">search</span>
+                    <input class="w-full h-11 pl-11 pr-space-md rounded-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md shadow-[0_2px_8px_rgba(0,0,0,0.02)] focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Search transactions, products, articles..." type="text"/>
                 </div>
             </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
-            <div class="md:col-span-7 flex flex-col gap-1.5">
-                <label class="font-label-md font-semibold">Judul Artikel <span class="text-error">*</span></label>
-                <input name="judul" value="<?= htmlspecialchars($edit_data['judul']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" required type="text" placeholder="Contoh: Tips Memilih Mainan Edukatif"/>
-            </div>
-            <div class="md:col-span-5 flex flex-col gap-1.5">
-                <label class="font-label-md font-semibold">Slug (URL)</label>
-                <input name="slug" value="<?= htmlspecialchars($edit_data['slug']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none font-mono" type="text" placeholder="tips-memilih-mainan"/>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
-            <div class="md:col-span-4 flex flex-col gap-1.5">
-                <label class="font-label-md font-semibold">Kategori</label>
-                <input name="kategori" value="<?= htmlspecialchars($edit_data['kategori']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" type="text" placeholder="Edukasi / Berita / Tips"/>
-            </div>
-            <div class="md:col-span-4 flex flex-col gap-1.5">
-                <label class="font-label-md font-semibold">Penulis</label>
-                <input name="penulis" value="<?= htmlspecialchars($edit_data['penulis']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" type="text" placeholder="Nama penulis"/>
-            </div>
-            <div class="md:col-span-4 flex flex-col gap-1.5">
-                <label class="font-label-md font-semibold">Status</label>
-                <select name="status" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none cursor-pointer">
-                    <option value="draft" <?= $edit_data['status'] === 'draft' ? 'selected' : '' ?>>Draft</option>
-                    <option value="published" <?= $edit_data['status'] === 'published' ? 'selected' : '' ?>>Published</option>
-                </select>
+            <div class="flex items-center gap-space-md">
+                <button class="relative p-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-full transition-colors" type="button">
+                    <span class="material-symbols-outlined text-[22px]">notifications</span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+                </button>
+                <div class="flex items-center gap-space-sm px-space-md py-1.5 rounded-full bg-surface-container-low">
+                    <div class="flex flex-col text-left">
+                        <span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Hello, <?= explode(' ', $_SESSION['nama'])[0]; ?>!</span>
+                        <span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">System Admin</span>
+                    </div>
+                </div>
+                <a class="flex items-center gap-space-xs px-space-md py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-on-error-container font-label-md text-label-md transition-colors" href="../logout.php">
+                    <span class="material-symbols-outlined text-[18px]">logout</span><span>Logout</span>
+                </a>
             </div>
         </div>
+    </header>
 
-        <div class="flex flex-col gap-1.5">
-            <label class="font-label-md font-semibold">Tags</label>
-            <input name="tags" value="<?= htmlspecialchars($edit_data['tags']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" type="text" placeholder="mainan, anak, edukasi (pisahkan dengan koma)"/>
-        </div>
+    <main class="relative pt-16 w-full min-h-screen bg-surface">
+        <div class="flex flex-col w-full">
+            <!-- Ambient Glow -->
+            <div class="absolute top-0 right-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+            <div class="absolute top-32 left-10 w-80 h-80 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none -z-10"></div>
+            
+            <div class="px-space-xl py-space-lg flex flex-col gap-space-lg max-w-[1600px] mx-auto w-full relative z-10">
 
-        <!-- External embed link -->
-        <div class="flex flex-col gap-1.5">
-            <label class="font-label-md font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-primary">link</span>Embed / External Link <span class="font-normal text-outline">(optional)</span></label>
-            <input name="external_url" value="<?= htmlspecialchars($edit_data['external_url']) ?>" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none font-mono" type="url" placeholder="https://www.kompas.com/..."/>
-            <span class="font-body-sm text-outline">If filled, clicking this article redirects to the external site (e.g. kompas.com) in a new tab. Leave empty to show the content below as an internal article.</span>
-        </div>
+                <?php
+                switch ($active_tab) {
+                    case 'products':
+                        include 'tab_products.php';
+                        break;
+                    case 'add_product':
+                        include 'tab_add_product.php';
+                        break;
+                    case 'edit_product':
+                        include 'tab_edit_product.php';
+                        break;
+                    case 'users':
+                        include 'tab_users.php';
+                        break;
+                    case 'articles':
+                        include 'tab_articles.php';
+                        break;
+                    case 'transactions':
+                        include 'tab_transactions.php';
+                        break;
+                    case 'dashboard':
+                    default:
+                        include 'tab_dashboard.php';
+                        break;
+                }
+                ?>
 
-        <div class="flex flex-col gap-1.5">
-            <label class="font-label-md font-semibold">Konten Artikel <span class="text-outline font-normal">(required for internal articles)</span></label>
-            <textarea id="articleEditor" name="konten" class="w-full p-4 rounded-lg bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" rows="12" placeholder="Tulis isi artikel di sini..."><?= htmlspecialchars($edit_data['konten']) ?></textarea>
-            <span class="font-body-sm text-outline">Setiap gambar yang diunggah/disisipkan di dalam konten juga otomatis meminta <strong>Alt Text (SEO)</strong> dan bisa diedit kapan saja lewat ikon <strong>Insert/Edit Image</strong> di toolbar.</span>
+            </div>
         </div>
-
-        <div class="flex justify-end gap-space-sm pt-space-sm">
-            <?php if ($edit_mode): ?>
-                <a href="?tab=articles" class="px-6 py-2.5 rounded-full bg-surface-container text-secondary font-label-lg hover:bg-surface-container-high transition-all">Batal</a>
-            <?php endif; ?>
-            <button type="submit" name="save_article" class="px-7 py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg shadow-[0_4px_16px_rgba(196,154,108,0.35)] hover:bg-[#b38859] transition-all font-semibold flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px]">check_circle</span>
-                <?= $edit_mode ? 'Perbarui Artikel' : 'Terbitkan Artikel' ?>
-            </button>
-        </div>
-    </form>
+    </main>
 </div>
 
-<!-- ARTICLES LIST -->
-<div class="bg-surface-container-lowest rounded-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.03)] overflow-hidden w-full">
-    <div class="overflow-x-auto w-full">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="bg-surface-container-low text-on-surface-variant font-label-sm uppercase tracking-wider">
-                    <th class="py-3.5 px-space-md w-20 text-center">ID</th>
-                    <th class="py-3.5 px-space-md">Judul &amp; Header Alt</th>
-                    <th class="py-3.5 px-space-md">Kategori</th>
-                    <th class="py-3.5 px-space-md">Penulis</th>
-                    <th class="py-3.5 px-space-md">Status</th>
-                    <th class="py-3.5 px-space-md">Tanggal</th>
-                    <th class="py-3.5 px-space-md text-right">Tindakan</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y-0 text-on-surface font-body-md">
-                <?php
-                $artikel = mysqli_query($conn, "SELECT * FROM articles ORDER BY id DESC");
-                if ($artikel && mysqli_num_rows($artikel) > 0):
-                    while ($row = mysqli_fetch_assoc($artikel)):
-                        $row_alt = !empty($row['alt_gambar']) ? $row['alt_gambar'] : $row['judul'];
-                        $row_thumb = (!empty($row['gambar']) && $row['gambar'] !== 'default_article.jpg') ? '../Images/' . $row['gambar'] : '../Images/logo.jpg';
-                ?>
-                <tr class="hover:bg-surface-container-low/70 transition-colors border-b border-surface-container">
-                    <td class="py-4 px-space-md text-center font-mono font-semibold text-on-surface-variant">#<?= $row['id'] ?></td>
-                    <td class="py-4 px-space-md font-semibold">
-                        <div class="flex items-center gap-3">
-                            <img src="<?= htmlspecialchars($row_thumb) ?>" alt="<?= htmlspecialchars($row_alt) ?>" class="w-11 h-11 rounded-lg object-cover bg-surface-container-low shrink-0" onerror="this.src='../Images/logo.jpg'"/>
-                            <div class="flex flex-col">
-                                <div class="flex items-center gap-2">
-                                    <span><?= htmlspecialchars($row['judul']) ?></span>
-                                    <?php if (!empty($row['external_url'])): ?>
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-[10px] font-bold" title="<?= htmlspecialchars($row['external_url']) ?>"><span class="material-symbols-outlined text-[12px]">open_in_new</span>External</span>
-                                    <?php endif; ?>
-                                </div>
-                                <span class="font-label-sm font-normal text-outline line-clamp-1">Alt: <?= htmlspecialchars($row_alt) ?></span>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="py-4 px-space-md">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm">
-                            <?= htmlspecialchars($row['kategori']) ?>
-                        </span>
-                    </td>
-                    <td class="py-4 px-space-md"><?= htmlspecialchars($row['penulis']) ?></td>
-                    <td class="py-4 px-space-md">
-                        <?php $is_pub = strtolower($row['status']) === 'published'; ?>
-                        <span class="px-2.5 py-1 rounded-full <?= $is_pub ? 'bg-[#4E9F3D]/12 text-[#4E9F3D]' : 'bg-[#E0A96D]/20 text-[#C07D30]' ?> font-label-sm font-semibold">
-                            <?= $is_pub ? 'Published' : 'Draft' ?>
-                        </span>
-                    </td>
-                    <td class="py-4 px-space-md whitespace-nowrap text-on-surface-variant font-body-sm">
-                        <?= !empty($row['tanggal_rilis']) ? date('d M Y', strtotime($row['tanggal_rilis'])) : '-' ?>
-                    </td>
-                    <td class="py-4 px-space-md text-right">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <a href="?tab=articles&edit=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-primary-container/30 text-on-surface-variant hover:text-primary items-center justify-center transition-all" title="Edit Artikel">
-                                <span class="material-symbols-outlined text-[18px]">edit</span>
-                            </a>
-                            <a href="admin.php?delete_article=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-error-container text-on-surface-variant hover:text-error items-center justify-center transition-all" onclick="return confirm('Hapus artikel ini?');" title="Hapus Artikel">
-                                <span class="material-symbols-outlined text-[18px]">delete</span>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                <?php
-                    endwhile;
-                else:
-                ?>
-                <tr>
-                    <td colspan="7" class="py-10 px-space-md text-center text-on-surface-variant">
-                        Belum ada artikel. Tulis artikel pertama Anda di atas.
-                    </td>
-                </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<script>
-function previewCover(event) {
-    const file = event.target.files[0];
-    const preview = document.getElementById('coverPreview');
-    const placeholder = document.getElementById('coverPlaceholder');
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        preview.src = e.target.result;
-        preview.classList.remove('hidden');
-        if (placeholder) placeholder.classList.add('hidden');
-    };
-    reader.readAsDataURL(file);
-}
-</script>
-
-<!-- Rich text editor (TinyMCE) for the article content -->
-<script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js" referrerpolicy="origin"></script>
-<script>
-tinymce.init({
-  selector: '#articleEditor',
-  license_key: 'gpl',
-  height: 480,
-  menubar: 'edit insert format table',
-  plugins: 'advlist autolink lists link image media table code wordcount paste preview',
-  toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | link image media table | removeformat | code preview',
-  paste_as_text: false,
-  paste_data_images: true,
-  link_default_target: '_blank',
-  link_assume_external_targets: true,
-  image_title: true,
-  image_caption: true,
-  a11y_advanced_options: true,
-  extended_valid_elements: 'span[style|class],iframe[src|width|height|frameborder|allowfullscreen],video[*],source[*],figure[*],figcaption[*]',
-  images_upload_url: 'upload_media.php',
-  automatic_uploads: true,
-  file_picker_types: 'image media file',
-  file_picker_callback: function (callback, value, meta) {
-    var input = document.createElement('input');
-    input.setAttribute('type', 'file');
-    if (meta.filetype === 'image') input.setAttribute('accept', 'image/*');
-    else if (meta.filetype === 'media') input.setAttribute('accept', 'video/*');
-    input.onchange = function () {
-      var file = this.files[0];
-      if (!file) return;
-      var defaultAlt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
-      var altText = meta.filetype === 'image'
-        ? (prompt('Masukkan Alt Text (SEO) untuk gambar ini:', defaultAlt) || defaultAlt)
-        : file.name;
-      var fd = new FormData();
-      fd.append('file', file);
-      fetch('upload_media.php', { method: 'POST', body: fd })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (res.location) {
-            callback(res.location, { alt: altText, title: altText });
-          } else {
-            alert(res.error || 'Upload failed.');
-          }
-        })
-        .catch(function () { alert('Upload error.'); });
-    };
-    input.click();
-  },
-  setup: function (editor) {
-    editor.on('change', function () { editor.save(); });
-  }
-});
-
-document.querySelector('form[action="admin.php?tab=articles"]').addEventListener('submit', function () {
-  if (window.tinymce) tinymce.triggerSave();
-});
-</script>
+</body>
+</html>
