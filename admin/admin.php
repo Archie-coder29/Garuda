@@ -238,8 +238,7 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
 <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between">
     <div class="flex flex-col">
         <div class="px-space-lg pt-space-lg pb-space-md flex items-center gap-space-sm">
-            <img alt="Toko Mainan Garuda Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WbpEPOj8bL9wv5SilhIq034tcSJa0RJoThoBK83WFzqxJidsaZF_eN2BNL1toGlb_5Hpp5x4dSrO1_B6fld8POIaKl72VY4JJp_WxnXN-uuhGzDUqyJIz9sSt_t6QYpsJtfJGZDgoLG-TnVrG-jMI3hNhEeXML7GQ-D0ww0R0qz9ZCv1Njj5PHc_fcRTk_Un7tTGGLdcqcHv_3WpBKzWrBjmQsasOeJ28yu_hxq1La03fiM6e3A_TtP8c"/>
-            <div class="flex flex-col min-w-0">
+        <img src="../Images/logo.jpg" alt="Toko Mainan Garuda" class="w-10 h-10 rounded-xl object-cover">            <div class="flex flex-col min-w-0">
                 <span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight truncate">Garuda Toys</span>
                 <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Merchant Console</span>
             </div>
