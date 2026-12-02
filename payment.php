@@ -4,14 +4,27 @@ require_once 'koneksi.php';
 require_once 'shipping_options.php';
 require_once 'payment_options.php';
 
-// Must be logged in to reach payment
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
 
 $uid = (int) $_SESSION['user_id'];
-$u = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nama_lengkap, no_telepon, alamat FROM users WHERE id = $uid"));
+
+// Ensure latitude/longitude columns exist before querying
+foreach (['latitude' => 'DECIMAL(10,7) DEFAULT NULL', 'longitude' => 'DECIMAL(10,7) DEFAULT NULL'] as $col => $def) {
+    $chk = mysqli_query($conn, "SHOW COLUMNS FROM users LIKE '$col'");
+    if ($chk && mysqli_num_rows($chk) === 0) {
+        mysqli_query($conn, "ALTER TABLE users ADD COLUMN $col $def");
+    }
+}
+
+$u = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nama_lengkap, no_telepon, alamat, latitude, longitude FROM users WHERE id = $uid"));
+
+// Default koordinat (Semarang) jika user belum pernah set pin map
+$saved_lat = !empty($u['latitude']) ? (float) $u['latitude'] : -6.9932;
+$saved_lng = !empty($u['longitude']) ? (float) $u['longitude'] : 110.4203;
+$has_pin   = !empty($u['latitude']) && !empty($u['longitude']);
 
 $PAGE_TITLE = 'Payment - Toko Mainan Garuda';
 $BASE = '';
@@ -21,6 +34,13 @@ $ACTIVE = 'shop';
 <html lang="en">
 <head>
 <?php include 'partials/head.php'; ?>
+<!-- Leaflet.js CSS & JS (Free Interactive OpenStreetMap) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+  /* Pastikan peta tetap di bawah header sticky (z-index header biasanya 40-50) */
+  #shippingMap { z-index: 10; }
+</style>
 </head>
 <body class="bg-background font-body-md text-body-md text-on-surface antialiased pb-24 lg:pb-0">
 <script>window.BASE = ''; window.IS_LOGGED_IN = true;</script>
@@ -40,7 +60,7 @@ $ACTIVE = 'shop';
       <span class="text-primary font-semibold">Payment</span>
     </nav>
     <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-semibold mt-2">Checkout &amp; Payment</h1>
-    <p class="font-body-md text-on-surface-variant">Review your order, choose shipping &amp; payment method, and place your order.</p>
+    <p class="font-body-md text-on-surface-variant">Review your order, pin your delivery location, and choose a payment method.</p>
   </section>
 
   <!-- Empty-cart state -->
@@ -53,25 +73,79 @@ $ACTIVE = 'shop';
     </a>
   </div>
 
-  <!-- =========================================================
-       MAIN GRID: KIRI (2 Kolom di Desktop) | KANAN (1 Kolom Sticky)
-       Di Mobile otomatis jadi 1 Kolom (Order Summary di bawah)
-       ========================================================= -->
+  <!-- MAIN GRID: KIRI (7 Kolom) | KANAN (5 Kolom Sticky) -->
   <div id="checkoutWrap" class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
 
-    <!-- KOLOM KIRI (7/12 bagian di Desktop): Alamat, Pengiriman, Metode Bayar -->
+    <!-- KOLOM KIRI -->
     <div class="lg:col-span-7 flex flex-col gap-space-lg">
 
-      <!-- 1. Shipping Address -->
-      <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col gap-space-sm">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary text-[22px]">location_on</span>
-          <h2 class="font-headline-sm text-on-surface font-semibold">Shipping Address</h2>
+      <!-- 1. Shipping Address + Interactive Map Pin -->
+      <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col gap-space-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[22px]">location_on</span>
+            <h2 class="font-headline-sm text-on-surface font-semibold">Shipping Address</h2>
+          </div>
+          <button type="button" id="toggleEditAddrBtn" onclick="toggleEditAddress()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-label-sm font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">edit_location_alt</span>
+            <span id="toggleEditAddrText">Edit Location</span>
+          </button>
         </div>
-        <div class="flex flex-col gap-0.5 text-on-surface">
-          <span class="font-label-lg font-semibold"><?= htmlspecialchars($u['nama_lengkap'] ?? '') ?></span>
-          <span class="font-body-sm text-on-surface-variant"><?= htmlspecialchars($u['no_telepon'] ?? '-') ?></span>
-          <span class="font-body-sm text-on-surface-variant"><?= htmlspecialchars($u['alamat'] ?? '-') ?></span>
+
+        <!-- Tampilan Alamat Tersimpan (Read-Only View) -->
+        <div id="addressDisplayView" class="flex flex-col gap-1 text-on-surface">
+          <span id="dispNama" class="font-label-lg font-semibold"><?= htmlspecialchars($u['nama_lengkap'] ?? '') ?></span>
+          <span id="dispTelepon" class="font-body-sm text-on-surface-variant"><?= htmlspecialchars($u['no_telepon'] ?? '-') ?></span>
+          <span id="dispAlamat" class="font-body-sm text-on-surface-variant"><?= htmlspecialchars($u['alamat'] ?? '-') ?></span>
+          <span id="dispCoords" class="font-label-sm text-primary flex items-center gap-1 mt-1">
+            <span class="material-symbols-outlined text-[15px]">pin_drop</span>
+            <span><?= $has_pin ? "Pinned: " . number_format($saved_lat, 5) . ", " . number_format($saved_lng, 5) : "Default map area (click Edit Location to set exact pin)" ?></span>
+          </span>
+        </div>
+
+        <!-- Form Edit Alamat (Muncul saat tombol Edit Location diklik) -->
+        <div id="addressEditForm" class="hidden flex-col gap-space-sm pt-2 border-t border-surface-container">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+            <div class="flex flex-col gap-1">
+              <label class="font-label-sm font-semibold text-on-surface-variant">Recipient Name</label>
+              <input type="text" id="editNama" value="<?= htmlspecialchars($u['nama_lengkap'] ?? '') ?>" class="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-background text-on-surface font-body-sm focus:outline-none focus:border-primary">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="font-label-sm font-semibold text-on-surface-variant">Phone Number</label>
+              <input type="text" id="editTelepon" value="<?= htmlspecialchars($u['no_telepon'] ?? '') ?>" class="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-background text-on-surface font-body-sm focus:outline-none focus:border-primary">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label class="font-label-sm font-semibold text-on-surface-variant">Full Address &amp; Landmark</label>
+              <button type="button" onclick="useMyCurrentLocation()" class="inline-flex items-center gap-1 text-primary hover:underline font-label-sm font-semibold">
+                <span class="material-symbols-outlined text-[15px]">my_location</span>Use Current GPS
+              </button>
+            </div>
+            <textarea id="editAlamat" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-outline-variant bg-background text-on-surface font-body-sm focus:outline-none focus:border-primary"><?= htmlspecialchars($u['alamat'] ?? '') ?></textarea>
+          </div>
+
+          <p class="font-label-sm text-outline flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px] text-primary">touch_app</span>
+            Click anywhere on the map or drag the red pin to set your exact delivery point.
+          </p>
+        </div>
+
+        <!-- Peta Interaktif Leaflet -->
+        <div class="relative rounded-xl overflow-hidden border border-outline-variant/60">
+          <div id="shippingMap" class="w-full h-52 sm:h-60"></div>
+        </div>
+
+        <!-- Tombol Save Location (Muncul saat mode Edit aktif) -->
+        <div id="addressSaveActions" class="hidden items-center justify-end gap-2">
+          <button type="button" onclick="toggleEditAddress(false)" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface font-label-md font-semibold hover:bg-surface-container transition-colors">
+            Cancel
+          </button>
+          <button type="button" id="saveAddrBtn" onclick="saveAddress()" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-primary text-on-primary font-label-md font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+            <span class="material-symbols-outlined text-[18px]">check</span>
+            <span>Save Location</span>
+          </button>
         </div>
       </div>
 
@@ -116,9 +190,8 @@ $ACTIVE = 'shop';
       </div>
 
     </div>
-    <!-- AKHIR KOLOM KIRI -->
 
-    <!-- KOLOM KANAN (5/12 bagian di Desktop, Sticky di Kanan | Di Mobile otomatis di Bawah) -->
+    <!-- KOLOM KANAN: Order Summary & Payment -->
     <div class="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.06)] flex flex-col gap-space-md lg:sticky lg:top-24">
       <div class="flex items-center justify-between border-b border-surface-container pb-space-sm">
         <div class="flex items-center gap-2">
@@ -128,10 +201,8 @@ $ACTIVE = 'shop';
         <span id="summaryItemCount" class="font-label-sm text-on-surface-variant">0 item(s)</span>
       </div>
 
-      <!-- List Produk di Cart -->
       <div id="summaryItems" class="flex flex-col gap-space-sm max-h-72 overflow-y-auto pr-1"></div>
 
-      <!-- Rincian Harga -->
       <div class="border-t border-surface-container pt-space-md flex flex-col gap-space-xs">
         <div class="flex items-center justify-between font-body-md text-on-surface-variant">
           <span>Subtotal</span>
@@ -147,20 +218,18 @@ $ACTIVE = 'shop';
         </div>
       </div>
 
-      <!-- Tombol Bayar (Tampil di Desktop & di bagian bawah Mobile) -->
       <button type="button" id="placeOrderBtn" onclick="placeOrder()" class="w-full h-12 rounded-full bg-primary text-on-primary font-label-lg font-semibold flex items-center justify-center gap-2 hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-[0_4px_16px_rgba(122,88,47,0.25)]">
         <span class="material-symbols-outlined text-[20px]">lock</span>
         <span>Place Order &amp; Pay</span>
       </button>
       <a href="shop.php" class="text-center font-label-md text-on-surface-variant hover:text-primary">Continue shopping</a>
     </div>
-    <!-- AKHIR KOLOM KANAN -->
 
   </div>
 </div>
 </main>
 
-<!-- STICKY FLOATING BAR KHUSUS MOBILE (Muncul di bagian bawah layar HP, total kiri & tombol di kanan bawah) -->
+<!-- STICKY FLOATING BAR KHUSUS MOBILE -->
 <div id="mobilePayBar" class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-3 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
   <div class="flex flex-col">
     <span class="font-label-sm text-on-surface-variant">Total Payment</span>
@@ -176,6 +245,149 @@ $ACTIVE = 'shop';
 
 <script src="assets/cart.js"></script>
 <script>
+// =========================================================
+// INTERACTIVE MAP & EDIT LOCATION LOGIC (Leaflet + OSM)
+// =========================================================
+let currentLat = <?= json_encode($saved_lat) ?>;
+let currentLng = <?= json_encode($saved_lng) ?>;
+let isEditingAddr = false;
+let map, marker;
+
+function initMap() {
+  map = L.map('shippingMap', { scrollWheelZoom: false }).setView([currentLat, currentLng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  marker = L.marker([currentLat, currentLng], { draggable: false }).addTo(map);
+
+  // Klik di peta untuk memindahkan pin (otomatis buka mode edit jika belum aktif)
+  map.on('click', function(e) {
+    if (!isEditingAddr) {
+      toggleEditAddress(true);
+    }
+    setPinPosition(e.latlng.lat, e.latlng.lng, true);
+  });
+
+  // Geser pin langsung
+  marker.on('dragend', function(e) {
+    const pos = e.target.getLatLng();
+    setPinPosition(pos.lat, pos.lng, true);
+  });
+}
+
+function setPinPosition(lat, lng, fetchAddressText) {
+  currentLat = Number(lat.toFixed(6));
+  currentLng = Number(lng.toFixed(6));
+  marker.setLatLng([currentLat, currentLng]);
+  map.panTo([currentLat, currentLng]);
+
+  if (fetchAddressText) {
+    // Reverse geocode ringan via Nominatim OpenStreetMap agar alamat otomatis terisi
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${currentLat}&lon=${currentLng}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.display_name) {
+          document.getElementById('editAlamat').value = data.display_name;
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+function toggleEditAddress(forceState) {
+  isEditingAddr = (typeof forceState === 'boolean') ? forceState : !isEditingAddr;
+
+  const dispView  = document.getElementById('addressDisplayView');
+  const editForm  = document.getElementById('addressEditForm');
+  const saveAct   = document.getElementById('addressSaveActions');
+  const toggleTxt = document.getElementById('toggleEditAddrText');
+
+  if (isEditingAddr) {
+    dispView.classList.add('hidden');
+    editForm.classList.remove('hidden');
+    editForm.classList.add('flex');
+    saveAct.classList.remove('hidden');
+    saveAct.classList.add('flex');
+    toggleTxt.textContent = 'Editing...';
+    if (marker && marker.dragging) marker.dragging.enable();
+  } else {
+    dispView.classList.remove('hidden');
+    editForm.classList.add('hidden');
+    editForm.classList.remove('flex');
+    saveAct.classList.add('hidden');
+    saveAct.classList.remove('flex');
+    toggleTxt.textContent = 'Edit Location';
+    if (marker && marker.dragging) marker.dragging.disable();
+  }
+  setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+}
+
+function useMyCurrentLocation() {
+  if (!navigator.geolocation) {
+    alert('Browser tidak mendukung GPS.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      setPinPosition(pos.coords.latitude, pos.coords.longitude, true);
+      map.setZoom(17);
+    },
+    () => alert('Izin lokasi ditolak atau GPS tidak aktif. Silakan geser pin langsung di peta.')
+  );
+}
+
+function saveAddress() {
+  const nama    = document.getElementById('editNama').value.trim();
+  const telepon = document.getElementById('editTelepon').value.trim();
+  const alamat  = document.getElementById('editAlamat').value.trim();
+
+  if (!nama || !telepon || !alamat) {
+    alert('Please fill in recipient name, phone number, and address.');
+    return;
+  }
+
+  const btn = document.getElementById('saveAddrBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span><span>Saving...</span>';
+
+  fetch('update_location.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nama_lengkap: nama,
+      no_telepon: telepon,
+      alamat: alamat,
+      lat: currentLat,
+      lng: currentLng
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Save Location</span>';
+
+    if (res.success) {
+      document.getElementById('dispNama').textContent    = res.nama_lengkap;
+      document.getElementById('dispTelepon').textContent = res.no_telepon;
+      document.getElementById('dispAlamat').textContent  = res.alamat;
+      document.getElementById('dispCoords').innerHTML    = `<span class="material-symbols-outlined text-[15px]">pin_drop</span><span>Pinned: ${Number(res.lat).toFixed(5)}, ${Number(res.lng).toFixed(5)}</span>`;
+      toggleEditAddress(false);
+    } else {
+      alert(res.message || 'Failed to save location.');
+    }
+  })
+  .catch(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span><span>Save Location</span>';
+    alert('Network error while saving location.');
+  });
+}
+
+// =========================================================
+// CART SUMMARY & ORDER LOGIC
+// =========================================================
 function rupiah(n){ return 'Rp ' + Number(n).toLocaleString('id-ID'); }
 function getCart(){ try { return JSON.parse(localStorage.getItem('garuda_cart')) || []; } catch(e){ return []; } }
 
@@ -232,6 +444,10 @@ function updateSummary() {
 }
 
 function placeOrder() {
+  if (isEditingAddr) {
+    alert('Please save or cancel your address edits before placing the order.');
+    return;
+  }
   const r = document.querySelector('input[name="shipping"]:checked');
   const p = document.querySelector('input[name="payment"]:checked');
   if (!r) { alert('Please choose a shipping method.'); return; }
@@ -265,7 +481,6 @@ function placeOrder() {
   });
 }
 
-// Highlight radio pilihan
 document.querySelectorAll('input[name="payment"]').forEach(r => {
   r.addEventListener('change', () => {
     document.querySelectorAll('.pay-option').forEach(l => l.classList.remove('border-primary','bg-primary-container/10'));
@@ -280,6 +495,7 @@ document.querySelectorAll('input[name="shipping"]').forEach(r => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  initMap();
   renderSummary();
   document.querySelector('input[name="shipping"]:checked')?.closest('.ship-option')?.classList.add('border-primary','bg-primary-container/10');
   document.querySelector('input[name="payment"]:checked')?.closest('.pay-option')?.classList.add('border-primary','bg-primary-container/10');
