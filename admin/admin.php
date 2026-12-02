@@ -238,8 +238,10 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
 <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between">
     <div class="flex flex-col">
         <div class="px-space-lg pt-space-lg pb-space-md flex items-center gap-space-sm">
-        <img src="../Images/logo.jpg" alt="Toko Mainan Garuda" class="w-10 h-10 rounded-xl object-cover">            <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight truncate">Garuda Toys</span>
+      <img src="../Images/logo.png"
+     onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../Images/logo.jpg';}else if(this.dataset.t==1){this.dataset.t=2;this.src='../Images/logo.jpeg';}"
+     alt="Toko Mainan Garuda"
+     class="w-10 h-10 rounded-xl object-cover">                <span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight truncate">Garuda Toys</span>
                 <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Merchant Console</span>
             </div>
         </div>
