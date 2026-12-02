@@ -147,7 +147,8 @@
   }
 
   // Called by payment.php to finalize the order after shipping is chosen
-  function placeOrder(shippingKey, onDone) {
+  // Called by payment.php to finalize the order after shipping & payment are chosen
+  function placeOrder(shippingKey, paymentKey, onDone) {
     if (!requireLogin()) return;
     const cart = getCart();
     if (cart.length === 0) { onDone && onDone({ success: false, message: 'Your cart is empty.' }); return; }
@@ -155,7 +156,11 @@
     fetch(BASE + 'checkout.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(it => ({ id: it.id, qty: it.qty || 1 })), shipping: shippingKey })
+      body: JSON.stringify({
+        items: cart.map(it => ({ id: it.id, qty: it.qty || 1 })),
+        shipping: shippingKey,
+        payment: paymentKey
+      })
     })
     .then(r => r.json())
     .then(res => {

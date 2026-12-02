@@ -2,6 +2,10 @@
 session_start();
 require 'koneksi.php';
 require 'order_status.php';
+require 'koneksi.php';
+require 'order_status.php';
+require 'payment_options.php';
+ensure_payment_schema($conn);
 
 // Must be logged in
 if (!isset($_SESSION['user_id'])) {
@@ -143,15 +147,29 @@ $ACTIVE = '';
                 </span>
                 <?php endforeach; } ?>
             </div>
-            <div class="order-actions">
-                <?php if ($o['status'] === 'completed'): ?>
-                <form method="POST" onsubmit="return confirm('Request a return for this order?');">
-                    <input type="hidden" name="retur_id" value="<?= $o['id'] ?>">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container hover:bg-error-container text-on-surface hover:text-on-error-container font-label-md font-semibold transition-colors">
-                        <span class="material-symbols-outlined text-[16px]">undo</span> Return
-                    </button>
-                </form>
-                <?php endif; ?>
+            <div class="order-actions flex items-center gap-2">
+    <?php
+    $sb = $o['status_bayar'] ?? 'paid';
+    $pmeta = payment_status_meta($sb);
+    ?>
+    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full <?= $pmeta['color'] ?> font-label-sm font-semibold">
+        <span class="material-symbols-outlined text-[14px]"><?= $pmeta['icon'] ?></span><?= $pmeta['label'] ?>
+    </span>
+
+    <a href="order.php?id=<?= $o['id'] ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full <?= $sb === 'unpaid' ? 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container' : 'bg-surface-container hover:bg-primary/10 text-on-surface' ?> font-label-md font-semibold transition-colors">
+        <span class="material-symbols-outlined text-[16px]"><?= $sb === 'unpaid' ? 'payments' : 'receipt_long' ?></span>
+        <span><?= $sb === 'unpaid' ? 'Pay Now' : 'Payment Info' ?></span>
+    </a>
+
+    <?php if ($o['status'] === 'completed'): ?>
+    <form method="POST" onsubmit="return confirm('Request a return for this order?');">
+        <input type="hidden" name="retur_id" value="<?= $o['id'] ?>">
+        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container hover:bg-error-container text-on-surface hover:text-on-error-container font-label-md font-semibold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">undo</span> Return
+        </button>
+    </form>
+    <?php endif; ?>
+</div>
             </div>
         </div>
     </div>

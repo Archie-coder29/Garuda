@@ -2,6 +2,9 @@
 session_start();
 require 'koneksi.php';
 require 'shipping_options.php';
+require 'koneksi.php';
+require 'shipping_options.php';
+require 'payment_options.php';
 
 // Must be logged in to reach payment
 if (!isset($_SESSION['user_id'])) {
@@ -81,20 +84,19 @@ $ACTIVE = 'shop';
     </div>
 
     <!-- Payment method (display only) -->
-    <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col gap-space-md">
+ <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col gap-space-md">
       <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[22px]">payments</span><h2 class="font-headline-sm text-on-surface font-semibold">Payment Method</h2></div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
-        <?php $pays = ['QRIS'=>'qr_code_2','BCA'=>'account_balance','Mandiri'=>'account_balance','COD'=>'local_atm']; $pf=true; foreach ($pays as $pn=>$pi): ?>
-        <label class="pay-option flex flex-col items-center gap-1 p-space-md rounded-xl border border-outline-variant/60 cursor-pointer hover:border-primary transition-all">
-          <input type="radio" name="payment" value="<?= $pn ?>" class="hidden peer" <?= $pf ? 'checked' : '' ?>>
-          <span class="material-symbols-outlined text-[24px] text-on-surface-variant peer-checked:text-primary"><?= $pi ?></span>
-          <span class="font-label-sm font-semibold"><?= $pn ?></span>
+        <?php $pf = true; foreach ($PAYMENT_OPTIONS as $pkey => $popt): ?>
+        <label class="pay-option flex flex-col items-center gap-1.5 p-space-md rounded-xl border border-outline-variant/60 cursor-pointer hover:border-primary transition-all text-center">
+          <input type="radio" name="payment" value="<?= htmlspecialchars($pkey) ?>" class="hidden peer" <?= $pf ? 'checked' : '' ?>>
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant peer-checked:text-primary"><?= htmlspecialchars($popt['icon']) ?></span>
+          <span class="font-label-sm font-semibold"><?= htmlspecialchars($popt['short']) ?></span>
         </label>
-        <?php $pf=false; endforeach; ?>
+        <?php $pf = false; endforeach; ?>
       </div>
-      <p class="font-body-sm text-outline">This is a demo store — no real payment is processed.</p>
+      <p class="font-body-sm text-outline">QRIS &amp; Virtual Account will display a payment code on the next screen.</p>
     </div>
-  </div>
 
   <!-- Right: order summary -->
   <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col gap-space-md lg:sticky lg:top-24">
@@ -164,15 +166,17 @@ function updateSummary() {
 
 function placeOrder() {
   const r = document.querySelector('input[name="shipping"]:checked');
+  const p = document.querySelector('input[name="payment"]:checked');
   if (!r) { alert('Please choose a shipping method.'); return; }
+  if (!p) { alert('Please choose a payment method.'); return; }
+
   const btn = document.getElementById('placeOrderBtn');
   btn.disabled = true;
-  btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span><span>Processing...</span>';
+  btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span><span>Creating Order...</span>';
 
-  Cart.placeOrder(r.value, function (res) {
+  Cart.placeOrder(r.value, p.value, function (res) {
     if (res.success) {
-      alert('Payment successful! Your order (' + rupiah(res.total) + ') has been placed. Order #' + res.transaction_id + '.');
-      window.location.href = 'history.php';
+      window.location.href = res.redirect_url || ('order.php?id=' + res.transaction_id);
     } else {
       alert(res.message || 'Checkout failed.');
       btn.disabled = false;
