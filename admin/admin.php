@@ -15,6 +15,12 @@ if (strtolower($user_data['role']) !== 'admin') {
     die("<h2 style='text-align:center; margin-top:50px;'>Access Denied. You are not an Admin!</h2>");
 }
 
+// Auto-ensure alt_gambar column exists for SEO
+$chk_alt = mysqli_query($conn, "SHOW COLUMNS FROM products LIKE 'alt_gambar'");
+if ($chk_alt && mysqli_num_rows($chk_alt) === 0) {
+    mysqli_query($conn, "ALTER TABLE products ADD COLUMN alt_gambar VARCHAR(255) DEFAULT NULL AFTER gambar");
+}
+
 // 2. PROCESS DELETE USER
 if (isset($_GET['delete_user'])) {
     $id_hapus = (int)$_GET['delete_user'];
@@ -33,12 +39,14 @@ if (isset($_GET['delete_product'])) {
 
 // 4. PROCESS ADD PRODUCT
 if (isset($_POST['add_product'])) {
-    $nama = mysqli_real_escape_string($conn, $_POST['product_name']);
-    $kategori = mysqli_real_escape_string($conn, $_POST['category']);
-    $usia = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
-    $harga = str_replace('.', '', $_POST['price']);
-    $stok = (int)$_POST['stock'];
+    $nama      = mysqli_real_escape_string($conn, $_POST['product_name']);
+    $kategori  = mysqli_real_escape_string($conn, $_POST['category']);
+    $usia      = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
+    $harga     = str_replace('.', '', $_POST['price']);
+    $stok      = (int)$_POST['stock'];
     $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
+    $alt_raw   = isset($_POST['alt_gambar']) ? trim($_POST['alt_gambar']) : '';
+    $alt_sql   = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['product_name']);
 
     $gambar = 'default.jpg';
 
@@ -49,12 +57,10 @@ if (isset($_POST['add_product'])) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to upload file. Please try again."));
             exit;
         }
-
         if ($file['size'] > 2 * 1024 * 1024) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Image size exceeds 2 MB."));
             exit;
         }
-
         $allowed = [
             'image/jpeg' => 'jpg',
             'image/png'  => 'png',
@@ -69,12 +75,10 @@ if (isset($_POST['add_product'])) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Unsupported format. Use JPG, PNG, WEBP, or GIF."));
             exit;
         }
-
         $upload_dir = __DIR__ . '/../Images/';
         if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0777, true);
         }
-
         $ext = $allowed[$mime];
         $new_name = 'product_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 
@@ -82,25 +86,26 @@ if (isset($_POST['add_product'])) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to save file to the server."));
             exit;
         }
-
         $gambar = $new_name;
     }
 
     $gambar_sql = mysqli_real_escape_string($conn, $gambar);
-    mysqli_query($conn, "INSERT INTO products (nama_produk, kategori, usia, harga, deskripsi, stok, gambar) VALUES ('$nama', '$kategori', '$usia', '$harga', '$deskripsi', '$stok', '$gambar_sql')");
+    mysqli_query($conn, "INSERT INTO products (nama_produk, kategori, usia, harga, deskripsi, stok, gambar, alt_gambar) VALUES ('$nama', '$kategori', '$usia', '$harga', '$deskripsi', '$stok', '$gambar_sql', '$alt_sql')");
     header("Location: admin.php?tab=products");
     exit;
 }
 
 // 4b. PROCESS UPDATE PRODUCT (EDIT)
 if (isset($_POST['update_product'])) {
-    $id_edit = (int)$_POST['product_id'];
-    $nama = mysqli_real_escape_string($conn, $_POST['product_name']);
-    $kategori = mysqli_real_escape_string($conn, $_POST['category']);
-    $usia = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
-    $harga = str_replace('.', '', $_POST['price']);
-    $stok = (int)$_POST['stock'];
+    $id_edit   = (int)$_POST['product_id'];
+    $nama      = mysqli_real_escape_string($conn, $_POST['product_name']);
+    $kategori  = mysqli_real_escape_string($conn, $_POST['category']);
+    $usia      = mysqli_real_escape_string($conn, isset($_POST['usia']) ? $_POST['usia'] : '');
+    $harga     = str_replace('.', '', $_POST['price']);
+    $stok      = (int)$_POST['stock'];
     $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
+    $alt_raw   = isset($_POST['alt_gambar']) ? trim($_POST['alt_gambar']) : '';
+    $alt_sql   = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['product_name']);
 
     $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT gambar FROM products WHERE id = '$id_edit'"));
     $gambar = ($old && !empty($old['gambar'])) ? $old['gambar'] : 'default.jpg';
@@ -144,7 +149,7 @@ if (isset($_POST['update_product'])) {
     }
 
     $gambar_sql = mysqli_real_escape_string($conn, $gambar);
-    mysqli_query($conn, "UPDATE products SET nama_produk='$nama', kategori='$kategori', usia='$usia', harga='$harga', deskripsi='$deskripsi', stok='$stok', gambar='$gambar_sql' WHERE id='$id_edit'");
+    mysqli_query($conn, "UPDATE products SET nama_produk='$nama', kategori='$kategori', usia='$usia', harga='$harga', deskripsi='$deskripsi', stok='$stok', gambar='$gambar_sql', alt_gambar='$alt_sql' WHERE id='$id_edit'");
     header("Location: admin.php?tab=products");
     exit;
 }

@@ -33,19 +33,23 @@
                 $produk = mysqli_query($conn, "SELECT * FROM products ORDER BY id DESC");
                 if($produk):
                     while($row = mysqli_fetch_assoc($produk)): 
+                        $thumb = !empty($row['gambar']) ? '../Images/' . $row['gambar'] : '../Images/logo.jpg';
+                        $alt_txt = !empty($row['alt_gambar']) ? $row['alt_gambar'] : $row['nama_produk'];
                 ?>
                 <tr class="hover:bg-surface-container-low/70 transition-colors border-b border-surface-container">
                     <td class="py-4 px-space-md text-center font-mono font-semibold text-on-surface-variant">#<?= $row['id'] ?></td>
                     <td class="py-4 px-space-md font-semibold">
                         <div class="flex items-center gap-space-sm">
-                            <?php $thumb = !empty($row['gambar']) ? '../Images/' . $row['gambar'] : '../Images/logo.jpg'; ?>
-                            <img src="<?= htmlspecialchars($thumb) ?>" alt="<?= htmlspecialchars($row['nama_produk']) ?>" class="w-10 h-10 rounded-lg object-cover bg-surface-container-low shrink-0" onerror="this.src='../Images/logo.jpg'"/>
-                            <span><?= htmlspecialchars($row['nama_produk']) ?></span>
+                            <img src="<?= htmlspecialchars($thumb) ?>" alt="<?= htmlspecialchars($alt_txt) ?>" class="w-10 h-10 rounded-lg object-cover bg-surface-container-low shrink-0" onerror="this.src='../Images/logo.jpg'"/>
+                            <div class="flex flex-col">
+                                <span><?= htmlspecialchars($row['nama_produk']) ?></span>
+                                <span class="font-label-sm font-normal text-outline line-clamp-1">Alt: <?= htmlspecialchars($alt_txt) ?></span>
+                            </div>
                         </div>
                     </td>
                     <td class="py-4 px-space-md">
                         <span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm">
-                            <?= $row['kategori'] ?>
+                            <?= htmlspecialchars($row['kategori']) ?>
                         </span>
                     </td>
                     <td class="py-4 px-space-md font-semibold">Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>

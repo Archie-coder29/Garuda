@@ -17,6 +17,7 @@ if (!$p) {
 $upload_error = isset($_GET['upload_error']) ? $_GET['upload_error'] : '';
 $kategori_list = ['Action Figures', 'Educational Toys', 'Board Games', 'Dolls & Plush', 'Vehicles & RC'];
 $current_img = !empty($p['gambar']) ? '../Images/' . $p['gambar'] : '../Images/logo.jpg';
+$current_alt = !empty($p['alt_gambar']) ? $p['alt_gambar'] : $p['nama_produk'];
 ?>
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
     <div class="flex flex-col gap-space-xs">
@@ -43,15 +44,24 @@ $current_img = !empty($p['gambar']) ? '../Images/' . $p['gambar'] : '../Images/l
             </div>
             <?php endif; ?>
 
-            <!-- Dropzone: klik untuk mengganti gambar. Default = gambar saat ini -->
             <label for="product_image" class="relative cursor-pointer border-2 border-dashed border-primary-container/40 hover:border-primary transition-all rounded-lg bg-surface-container-low/50 flex flex-col items-center justify-center text-center h-64 overflow-hidden">
-                <img id="imagePreview" src="<?= htmlspecialchars($current_img) ?>" alt="<?= htmlspecialchars($p['nama_produk']) ?>" class="absolute inset-0 w-full h-full object-cover rounded-lg" onerror="this.src='../Images/logo.jpg'"/>
+                <img id="imagePreview" src="<?= htmlspecialchars($current_img) ?>" alt="<?= htmlspecialchars($current_alt) ?>" class="absolute inset-0 w-full h-full object-cover rounded-lg" onerror="this.src='../Images/logo.jpg'"/>
                 <div class="absolute bottom-0 inset-x-0 bg-on-surface/60 text-surface py-1.5 flex items-center justify-center gap-1.5 font-label-sm">
                     <span class="material-symbols-outlined text-[16px]">cloud_upload</span><span>Click to change photo</span>
                 </div>
             </label>
             <input id="product_image" name="product_image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="previewProductImage(event)"/>
             <p class="font-body-sm text-on-surface-variant text-center">Leave empty to keep the current photo.</p>
+
+            <!-- SEO Image Alt Text -->
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-surface-container">
+                <label class="font-label-md font-semibold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px] text-primary">travel_explore</span>
+                    <span>Image Alt Text (SEO)</span>
+                </label>
+                <input name="alt_gambar" type="text" value="<?= htmlspecialchars($current_alt) ?>" placeholder="Describe this product image for SEO..." class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none text-body-sm"/>
+                <span class="font-label-sm text-outline">Used as the HTML <code>alt</code> attribute on shop &amp; product detail pages.</span>
+            </div>
         </div>
     </div>
 
