@@ -163,23 +163,65 @@ if (isset($_GET['delete_article'])) {
 }
 
 // 6. PROCESS SAVE ARTICLE (ADD / EDIT)
+// 6. PROCESS SAVE ARTICLE (ADD / EDIT)
 if (isset($_POST['save_article'])) {
-    $article_id = isset($_POST['article_id']) ? (int)$_POST['article_id'] : 0;
-    $judul = mysqli_real_escape_string($conn, $_POST['judul']);
-    $slug = mysqli_real_escape_string($conn, $_POST['slug']);
-    $kategori = mysqli_real_escape_string($conn, $_POST['kategori']);
-    $penulis = mysqli_real_escape_string($conn, $_POST['penulis']);
-    $tags = mysqli_real_escape_string($conn, $_POST['tags']);
-    $konten = mysqli_real_escape_string($conn, $_POST['konten']);
-    $status = mysqli_real_escape_string($conn, $_POST['status']);
-    $external_raw = isset($_POST['external_url']) ? trim($_POST['external_url']) : '';
-    $external_url = mysqli_real_escape_string($conn, $external_raw);
-    $gambar = 'default_article.jpg';
+    // Pastikan kolom alt_gambar ada di tabel articles
+    $chk = mysqli_query($conn, "SHOW COLUMNS FROM articles LIKE 'alt_gambar'");
+    if ($chk && mysqli_num_rows($chk) === 0) {
+        mysqli_query($conn, "ALTER TABLE articles ADD COLUMN alt_gambar VARCHAR(255) DEFAULT NULL AFTER gambar");
+    }
+
+    $article_id   = isset($_POST['article_id']) ? (int)$_POST['article_id'] : 0;
+    $judul        = mysqli_real_escape_string($conn, $_POST['judul']);
+    $slug         = mysqli_real_escape_string($conn, $_POST['slug']);
+    $kategori     = mysqli_real_escape_string($conn, $_POST['kategori']);
+    $penulis      = mysqli_real_escape_string($conn, $_POST['penulis']);
+    $tags         = mysqli_real_escape_string($conn, $_POST['tags']);
+    $konten       = mysqli_real_escape_string($conn, $_POST['konten']);
+    $status       = mysqli_real_escape_string($conn, $_POST['status']);
+    $external_url = mysqli_real_escape_string($conn, trim($_POST['external_url'] ?? ''));
+    $alt_raw      = trim($_POST['alt_gambar'] ?? '');
+    $alt_sql      = mysqli_real_escape_string($conn, $alt_raw !== '' ? $alt_raw : $_POST['judul']);
+
+    // Proses upload cover (null = tidak ada file baru)
+    $new_cover = null;
+    if (isset($_FILES['article_cover']) && $_FILES['article_cover']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['article_cover'];
+        $back = "admin.php?tab=articles" . ($article_id > 0 ? "&edit=$article_id" : "") . "&cover_error=";
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            header("Location: " . $back . urlencode("Upload cover gagal (kode " . $file['error'] . ")."));
+            exit;
+        }
+        if ($file['size'] > 5 * 1024 * 1024) {
+            header("Location: " . $back . urlencode("Ukuran cover maksimal 5 MB."));
+            exit;
+        }
+
+        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+
+        if (!isset($allowed[$mime])) {
+            header("Location: " . $back . urlencode("Format harus JPG, PNG, WEBP, atau GIF."));
+            exit;
+        }
+
+        $new_cover = 'article_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $allowed[$mime];
+        if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/../Images/' . $new_cover)) {
+            header("Location: " . $back . urlencode("Gagal menyimpan file ke server."));
+            exit;
+        }
+    }
 
     if ($article_id > 0) {
-        mysqli_query($conn, "UPDATE articles SET judul='$judul', slug='$slug', kategori='$kategori', penulis='$penulis', tags='$tags', konten='$konten', status='$status', external_url='$external_url' WHERE id='$article_id'");
+        // Cover lama dipertahankan kalau tidak ada file baru
+        $set_cover = $new_cover ? ", gambar='$new_cover'" : "";
+        mysqli_query($conn, "UPDATE articles SET judul='$judul', slug='$slug', kategori='$kategori', penulis='$penulis', tags='$tags', konten='$konten', status='$status', external_url='$external_url', alt_gambar='$alt_sql' $set_cover WHERE id='$article_id'");
     } else {
-        mysqli_query($conn, "INSERT INTO articles (judul, slug, kategori, penulis, tags, gambar, konten, status, external_url, tanggal_rilis) VALUES ('$judul', '$slug', '$kategori', '$penulis', '$tags', '$gambar', '$konten', '$status', '$external_url', NOW())");
+        $gambar = $new_cover ?: 'default_article.jpg';
+        mysqli_query($conn, "INSERT INTO articles (judul, slug, kategori, penulis, tags, gambar, alt_gambar, konten, status, external_url, tanggal_rilis) VALUES ('$judul', '$slug', '$kategori', '$penulis', '$tags', '$gambar', '$alt_sql', '$konten', '$status', '$external_url', NOW())");
     }
     header("Location: admin.php?tab=articles");
     exit;
