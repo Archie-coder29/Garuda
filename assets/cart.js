@@ -247,7 +247,8 @@
   }
 
   function flyToCart(card) {
-    const source = card.querySelector('img');
+    // Halaman detail: foto ada di section yang sama, bukan di dalam card
+    const source = card.querySelector('img') || card.closest('section')?.querySelector('img');
     if (!source || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const from = source.getBoundingClientRect();
@@ -302,9 +303,9 @@
 
   // Fase capture: tombol ditangkap sebelum isinya diganti oleh syncProductButtons
   document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.add-cart-btn, .add-cart-btn-mobile');
+    const btn = e.target.closest('.add-cart-btn, .add-cart-btn-mobile, #detailAddBtn');
     if (!btn || btn.disabled) return;
-    const card = btn.closest('.product-item');
+    const card = btn.closest('.product-item') || btn.closest('#productInfo');
     if (!card) return;
     if (!window.IS_LOGGED_IN) return; // cart.js akan minta login dulu
 

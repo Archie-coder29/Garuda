@@ -112,7 +112,8 @@ $ACTIVE = 'shop';
                 <span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
                 <div class="flex flex-col"><span class="font-label-sm text-outline">Stock</span><span class="font-label-md text-on-surface font-semibold"><?= $stok ?> units</span></div>
             </div>
-            <div class="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2.5">;
+            <div class="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2.5">
+                <span class="material-symbols-outlined text-primary text-[20px]">child_care</span>
                 <div class="flex flex-col"><span class="font-label-sm text-outline">Age Range</span><span class="font-label-md text-on-surface font-semibold"><?= !empty($p['usia']) ? htmlspecialchars($p['usia']) : 'All ages' ?></span></div>
             </div>
             <div class="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2.5">
