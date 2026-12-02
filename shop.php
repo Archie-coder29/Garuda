@@ -415,6 +415,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 </div>
 
 <script src="assets/cart.js"></script>
+<script src="assets/cart-fly.js"></script>`
 <script>
 // Toggle mobile age filter drawer
 function toggleMobileAgeDrawer() {
