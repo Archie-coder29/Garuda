@@ -12,16 +12,35 @@ if ($a && !empty($a['external_url'])) {
     exit;
 }
 
-$img = ($a && !empty($a['gambar'])) ? 'Images/' . $a['gambar'] : 'Images/logo.jpg';
+function resolveArticleImage($row) {
+    if (!$row || empty($row['gambar']) || $row['gambar'] === 'default_article.jpg') {
+        return 'Images/logo.jpg';
+    }
+    return 'Images/' . ltrim($row['gambar'], '/');
+}
+
+function resolveArticleAlt($row) {
+    if (!$row) {
+        return 'Toko Mainan Garuda article';
+    }
+    if (!empty($row['alt_gambar'])) {
+        return trim($row['alt_gambar']);
+    }
+    $kat = !empty($row['kategori']) ? ' - ' . $row['kategori'] : '';
+    return trim($row['judul'] . $kat);
+}
+
+$img = $a ? resolveArticleImage($a) : 'Images/logo.jpg';
+$img_alt = $a ? resolveArticleAlt($a) : 'Toko Mainan Garuda';
 
 function penulisInitials($nama) {
-    $parts = preg_split('/\s+/', trim($nama));
+    $parts = preg_split('/\s+/', trim((string) $nama));
     $first = isset($parts[0][0]) ? $parts[0][0] : '';
     $second = isset($parts[1][0]) ? $parts[1][0] : '';
     return strtoupper($first . $second);
 }
 function readTime($konten) {
-    $words = str_word_count(strip_tags($konten));
+    $words = str_word_count(strip_tags((string) $konten));
     return max(1, (int) ceil($words / 200));
 }
 function articleLink($a) {
@@ -154,11 +173,14 @@ if ($a) {
         </div>
     </div>
 
-    <!-- Hero image -->
+    <!-- Hero / Header image -->
     <figure class="mb-8">
         <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-surface-container-low shadow-sm">
-            <img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($a['judul']) ?> - <?= htmlspecialchars($a['kategori']) ?> article on wooden educational toys" class="w-full h-full object-cover" onerror="this.src='Images/logo.jpg'">
+            <img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($img_alt) ?>" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='Images/logo.png';}">
         </div>
+        <?php if (!empty($a['alt_gambar'])): ?>
+        <figcaption class="mt-2 text-center font-label-sm text-outline"><?= htmlspecialchars($a['alt_gambar']) ?></figcaption>
+        <?php endif; ?>
     </figure>
 
     <!-- Key takeaway callout -->
@@ -249,9 +271,12 @@ if ($a) {
             <span class="w-8 h-8 rounded-full bg-primary-container/30 text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">extension</span></span>
         </div>
         <div class="flex flex-col gap-3">
-        <?php foreach ($toys as $t): $timg = !empty($t['gambar']) ? 'Images/' . $t['gambar'] : 'Images/logo.jpg'; ?>
+        <?php foreach ($toys as $t):
+            $timg = !empty($t['gambar']) ? 'Images/' . $t['gambar'] : 'Images/logo.jpg';
+            $talt = !empty($t['alt_gambar']) ? $t['alt_gambar'] : ($t['nama_produk'] . ' - wooden educational toy');
+        ?>
         <a href="product/detail.php?id=<?= $t['id'] ?>" class="flex items-center gap-3 p-2.5 rounded-xl bg-surface-container-low hover:bg-primary-container/10 transition-all group">
-            <img src="<?= htmlspecialchars($timg) ?>" alt="<?= htmlspecialchars($t['nama_produk']) ?> - wooden educational toy" class="w-14 h-14 rounded-lg object-cover bg-surface-container-lowest border border-surface-container shrink-0" onerror="this.src='Images/logo.jpg'">
+            <img src="<?= htmlspecialchars($timg) ?>" alt="<?= htmlspecialchars($talt) ?>" class="w-14 h-14 rounded-lg object-cover bg-surface-container-lowest border border-surface-container shrink-0" onerror="this.src='Images/logo.jpg'">
             <div class="flex-1 min-w-0">
                 <h4 class="font-label-sm text-label-sm font-bold text-on-surface truncate group-hover:text-primary"><?= htmlspecialchars($t['nama_produk']) ?></h4>
                 <span class="font-label-sm text-label-sm font-extrabold text-primary">Rp <?= number_format($t['harga'], 0, ',', '.') ?></span>
@@ -297,11 +322,12 @@ if ($a) {
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
         <?php foreach ($related as $r):
-            $rimg = !empty($r['gambar']) ? 'Images/' . $r['gambar'] : 'Images/logo.jpg';
+            $rimg = resolveArticleImage($r);
+            $ralt = resolveArticleAlt($r);
         ?>
         <a href="<?= articleLink($r) ?>" <?= !empty($r['external_url']) ? 'target="_blank" rel="noopener"' : '' ?> class="group bg-surface-container-lowest rounded-2xl border border-surface-container overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_28px_rgba(122,88,47,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
             <div class="h-40 overflow-hidden relative">
-                <img src="<?= htmlspecialchars($rimg) ?>" alt="<?= htmlspecialchars($r['judul']) ?> - <?= htmlspecialchars($r['kategori']) ?> article" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='Images/logo.jpg'">
+                <img src="<?= htmlspecialchars($rimg) ?>" alt="<?= htmlspecialchars($ralt) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='Images/logo.png';}">
                 <span class="absolute top-3 left-3 bg-surface/90 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full"><?= htmlspecialchars($r['kategori']) ?></span>
             </div>
             <div class="p-5 flex-grow flex flex-col justify-between">
