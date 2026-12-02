@@ -237,7 +237,7 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
 <!-- SIDEBAR -->
 <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between">
     <div class="flex flex-col">
-<div class="px-space-lg pt-space-lg pb-space-md flex items-center gap-3">
+        <div class="px-space-lg pt-5 pb-3 flex items-center gap-3">
             <img src="../Images/logo.png"
                  onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../Images/logo.jpg';}else if(this.dataset.t==1){this.dataset.t=2;this.src='../Images/logo.jpeg';}"
                  alt="Toko Mainan Garuda"
@@ -247,9 +247,8 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
                 <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider leading-tight">Merchant Console</span>
             </div>
         </div>
-        </div>
-        <div class="px-space-md mt-space-md">
-            <nav class="flex flex-col gap-space-xs">
+        <div class="px-space-md pt-2">
+            <nav class="flex flex-col gap-1">
                 <a href="?tab=dashboard" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span><span>Overview</span>
                 </a>
