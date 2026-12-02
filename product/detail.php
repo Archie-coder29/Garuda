@@ -178,7 +178,7 @@ $ACTIVE = 'shop';
 
 <?php include '../partials/customer_footer.php'; ?>
 
-<script src="../assets/cart.js"></script>
+<script src="../assets/cart.js?v=<?= filemtime('../assets/cart.js') ?>"></script>
 <script>
 const MAX_STOCK = <?= $stok ?>;
 function changeQty(delta) {
