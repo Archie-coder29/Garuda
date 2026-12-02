@@ -2,8 +2,6 @@
 session_start();
 require 'koneksi.php';
 require 'order_status.php';
-require 'koneksi.php';
-require 'order_status.php';
 require 'payment_options.php';
 ensure_payment_schema($conn);
 
@@ -17,12 +15,10 @@ $user_id = (int) $_SESSION['user_id'];
 // Handle a return request (only for the user's own completed orders)
 if (isset($_POST['retur_id'])) {
     $rid = (int) $_POST['retur_id'];
-    // Only completed orders belonging to this user can be returned
-    $chk = mysqli_query($conn, "SELECT status FROM transactions WHERE id = $rid AND user_id = $user_id");
+    $chk = mysqli_query($conn, "SELECT id, status, tanggal_transaksi, ongkir_menit FROM transactions WHERE id = $rid AND user_id = $user_id");
     $crow = $chk ? mysqli_fetch_assoc($chk) : null;
-    // make sure its live status is up to date first
     if ($crow) {
-        $live = compute_order_status($conn, mysqli_fetch_assoc(mysqli_query($conn, "SELECT id,status,tanggal_transaksi,ongkir_menit FROM transactions WHERE id=$rid")));
+        $live = compute_order_status($conn, $crow);
         if ($live === 'completed') {
             mysqli_query($conn, "UPDATE transactions SET status='retur', retur_at=NOW() WHERE id=$rid AND user_id=$user_id");
         }
@@ -37,10 +33,14 @@ $orders = [];
 if ($transaksi) {
     while ($t = mysqli_fetch_assoc($transaksi)) {
         $tid = (int) $t['id'];
-        $t['status'] = compute_order_status($conn, $t); // live, auto-updated by elapsed time
+        $t['status'] = compute_order_status($conn, $t);
         $t['items'] = [];
         $iq = mysqli_query($conn, "SELECT * FROM transaction_items WHERE transaction_id = $tid");
-        if ($iq) { while ($it = mysqli_fetch_assoc($iq)) { $t['items'][] = $it; } }
+        if ($iq) {
+            while ($it = mysqli_fetch_assoc($iq)) {
+                $t['items'][] = $it;
+            }
+        }
         $orders[] = $t;
     }
 }
@@ -87,6 +87,8 @@ $ACTIVE = '';
 <?php foreach ($orders as $o):
     $meta = order_status_meta($o['status']);
     $placed_ms = strtotime($o['tanggal_transaksi']) * 1000;
+    $sb = !empty($o['status_bayar']) ? $o['status_bayar'] : 'paid';
+    $pmeta = payment_status_meta($sb);
 ?>
 <div class="order-card bg-surface-container-lowest rounded-2xl shadow-[0_6px_20px_rgba(0,0,0,0.06)] overflow-hidden"
      data-id="<?= $o['id'] ?>" data-placed="<?= $placed_ms ?>" data-menit="<?= (int) $o['ongkir_menit'] ?>" data-status="<?= htmlspecialchars($o['status']) ?>">
@@ -121,6 +123,7 @@ $ACTIVE = '';
             <span class="font-label-md font-bold text-on-surface">Rp <?= number_format($it['harga'] * $it['qty'], 0, ',', '.') ?></span>
         </div>
         <?php endforeach; endif; ?>
+
         <?php if (!empty($o['ongkir_tipe'])): ?>
         <div class="flex items-center justify-between pt-space-sm mt-space-xs border-t border-surface-container text-on-surface-variant">
             <span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">local_shipping</span><?= htmlspecialchars($o['ongkir_tipe']) ?></span>
@@ -129,7 +132,7 @@ $ACTIVE = '';
         <?php endif; ?>
 
         <!-- Status timeline + actions -->
-        <div class="flex items-center justify-between pt-space-sm mt-space-xs border-t border-surface-container">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-space-sm mt-space-xs border-t border-surface-container">
             <div class="status-timeline flex items-center gap-2 text-outline">
                 <?php
                 $steps = ['pending' => 'Pending', 'on_going' => 'On Going', 'completed' => 'Completed'];
@@ -147,29 +150,25 @@ $ACTIVE = '';
                 </span>
                 <?php endforeach; } ?>
             </div>
-            <div class="order-actions flex items-center gap-2">
-    <?php
-    $sb = $o['status_bayar'] ?? 'paid';
-    $pmeta = payment_status_meta($sb);
-    ?>
-    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full <?= $pmeta['color'] ?> font-label-sm font-semibold">
-        <span class="material-symbols-outlined text-[14px]"><?= $pmeta['icon'] ?></span><?= $pmeta['label'] ?>
-    </span>
 
-    <a href="order.php?id=<?= $o['id'] ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full <?= $sb === 'unpaid' ? 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container' : 'bg-surface-container hover:bg-primary/10 text-on-surface' ?> font-label-md font-semibold transition-colors">
-        <span class="material-symbols-outlined text-[16px]"><?= $sb === 'unpaid' ? 'payments' : 'receipt_long' ?></span>
-        <span><?= $sb === 'unpaid' ? 'Pay Now' : 'Payment Info' ?></span>
-    </a>
+            <div class="order-actions flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full <?= $pmeta['color'] ?> font-label-sm font-semibold">
+                    <span class="material-symbols-outlined text-[14px]"><?= $pmeta['icon'] ?></span><?= $pmeta['label'] ?>
+                </span>
 
-    <?php if ($o['status'] === 'completed'): ?>
-    <form method="POST" onsubmit="return confirm('Request a return for this order?');">
-        <input type="hidden" name="retur_id" value="<?= $o['id'] ?>">
-        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container hover:bg-error-container text-on-surface hover:text-on-error-container font-label-md font-semibold transition-colors">
-            <span class="material-symbols-outlined text-[16px]">undo</span> Return
-        </button>
-    </form>
-    <?php endif; ?>
-</div>
+                <a href="order.php?id=<?= $o['id'] ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full <?= $sb === 'unpaid' ? 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container' : 'bg-surface-container hover:bg-primary/10 text-on-surface' ?> font-label-md font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[16px]"><?= $sb === 'unpaid' ? 'payments' : 'receipt_long' ?></span>
+                    <span><?= $sb === 'unpaid' ? 'Pay Now' : 'Payment Info' ?></span>
+                </a>
+
+                <?php if ($o['status'] === 'completed'): ?>
+                <form method="POST" onsubmit="return confirm('Request a return for this order?');">
+                    <input type="hidden" name="retur_id" value="<?= $o['id'] ?>">
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container hover:bg-error-container text-on-surface hover:text-on-error-container font-label-md font-semibold transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">undo</span> Return
+                    </button>
+                </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -185,14 +184,11 @@ $ACTIVE = '';
 
 <script src="assets/cart.js"></script>
 <script>
-// The server recomputes each order's status (based on real elapsed time) on every load.
-// If there are any orders still in progress, refresh periodically so the user sees
-// pending -> on going -> completed update live.
 (function () {
   const active = Array.from(document.querySelectorAll('.order-card'))
     .some(c => c.dataset.status === 'pending' || c.dataset.status === 'on_going');
   if (active) {
-    setInterval(() => location.reload(), 20000); // refresh every 20s while orders are active
+    setInterval(() => location.reload(), 20000);
   }
 })();
 </script>
