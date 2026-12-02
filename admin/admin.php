@@ -40,25 +40,21 @@ if (isset($_POST['add_product'])) {
     $stok = (int)$_POST['stock'];
     $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
 
-    // --- Proses upload foto produk ---
-    $gambar = 'default.jpg'; // fallback bila tidak ada file diunggah
+    $gambar = 'default.jpg';
 
     if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['product_image'];
 
-        // 1. Cek error upload bawaan PHP
         if ($file['error'] !== UPLOAD_ERR_OK) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to upload file. Please try again."));
             exit;
         }
 
-        // 2. Batasi ukuran maksimal 2 MB
         if ($file['size'] > 2 * 1024 * 1024) {
             header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Image size exceeds 2 MB."));
             exit;
         }
 
-        // 3. Validasi tipe gambar berdasarkan isi file (bukan sekadar ekstensi)
         $allowed = [
             'image/jpeg' => 'jpg',
             'image/png'  => 'png',
@@ -74,13 +70,11 @@ if (isset($_POST['add_product'])) {
             exit;
         }
 
-        // 4. Pastikan folder Images ada
         $upload_dir = __DIR__ . '/../Images/';
         if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0777, true);
         }
 
-        // 5. Buat nama file unik lalu pindahkan
         $ext = $allowed[$mime];
         $new_name = 'product_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 
@@ -108,11 +102,9 @@ if (isset($_POST['update_product'])) {
     $stok = (int)$_POST['stock'];
     $deskripsi = mysqli_real_escape_string($conn, $_POST['description']);
 
-    // Ambil gambar lama sebagai default (dipertahankan bila tidak unggah baru)
     $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT gambar FROM products WHERE id = '$id_edit'"));
     $gambar = ($old && !empty($old['gambar'])) ? $old['gambar'] : 'default.jpg';
 
-    // Bila ada file foto baru diunggah, validasi & simpan
     if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['product_image'];
         $redirect_err = "admin.php?tab=edit_product&id=$id_edit&upload_error=";
@@ -217,27 +209,29 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
     <title>Garuda Merchant Console</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-    <style>
-        @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
-        ::-webkit-scrollbar{display:none;}
-        /* Subtle depth */
-        aside{box-shadow:2px 0 14px rgba(0,0,0,.04);}
-        header{box-shadow:0 2px 10px rgba(0,0,0,.04);}
-        table{box-shadow:0 2px 10px rgba(27,28,28,.04);border-radius:12px;overflow:hidden;}
-        button:not(:disabled){box-shadow:0 1px 3px rgba(0,0,0,.06);}
-        select, input[type="text"], input[type="number"], input[type="url"]{box-shadow:0 1px 2px rgba(0,0,0,.04) inset;}
-    </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
     tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#1a1c1a", "inverse-surface": "#303030", "secondary-fixed": "#d2e5f6", "on-surface-variant": "#4f453b", "surface-container-lowest": "#ffffff", "surface-container": "#f0eded", "on-primary-fixed": "#2b1700", "on-primary-container": "#4f320d", "primary-container": "#c49a6c", "primary": "#7a582f", "surface-tint": "#7a582f", "outline-variant": "#d3c4b7", "on-secondary-fixed-variant": "#374956", "on-surface": "#1b1c1c", "error-container": "#ffdad6", "on-primary": "#ffffff", "surface-dim": "#dcd9d9", "tertiary": "#5e5f5d", "surface-container-high": "#eae8e7", "background": "#fbf9f8", "on-background": "#1b1c1c", "surface-variant": "#e4e2e1", "primary-fixed-dim": "#ecbe8e", "surface-bright": "#fbf9f8", "on-primary-fixed-variant": "#5f401a", "on-error": "#ffffff", "surface-container-low": "#f6f3f2", "on-secondary-container": "#536573", "secondary": "#4f616f", "surface": "#fbf9f8", "on-tertiary-container": "#373937", "on-secondary": "#ffffff", "tertiary-fixed": "#e3e2e0", "on-tertiary-fixed-variant": "#464745", "error": "#ba1a1a", "surface-container-highest": "#e4e2e1", "inverse-primary": "#ecbe8e", "primary-fixed": "#ffddba", "inverse-on-surface": "#f3f0f0", "on-tertiary": "#ffffff", "secondary-container": "#cfe2f3", "tertiary-container": "#a2a29f", "on-error-container": "#93000a", "outline": "#81756a", "on-secondary-fixed": "#0a1d29", "secondary-fixed-dim": "#b6c9d9", "tertiary-fixed-dim": "#c7c6c4" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-md": "1rem", "margin": "2rem", "gutter-mobile": "1rem", "space-sm": "0.5rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "gutter": "1.5rem" }, "fontFamily": { "label-sm": ["Outfit"], "headline-xl-mobile": ["Outfit"], "body-sm": ["Outfit"], "headline-lg-mobile": ["Outfit"], "label-md": ["Outfit"], "body-md": ["Outfit"], "label-lg": ["Outfit"], "headline-md": ["Outfit"], "body-lg": ["Outfit"], "headline-sm": ["Outfit"], "headline-lg": ["Outfit"], "headline-xl": ["Outfit"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.005em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } }
     </script>
+    <style>
+        html, body { margin: 0; padding: 0; }
+        body { overscroll-behavior: none; }
+        main > :first-child { margin-top: 0 !important; }
+        main > :last-child { margin-bottom: 0 !important; }
+        ::-webkit-scrollbar { display: none; }
+        aside { box-shadow: 2px 0 14px rgba(0,0,0,.04); }
+        header { box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+        table { box-shadow: 0 2px 10px rgba(27,28,28,.04); border-radius: 12px; overflow: hidden; }
+        button:not(:disabled) { box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        select, input[type="text"], input[type="number"], input[type="url"] { box-shadow: 0 1px 2px rgba(0,0,0,.04) inset; }
+    </style>
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased">
 
 <!-- SIDEBAR -->
 <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between">
-    <div class="flex flex-col">
-        <div class="px-space-lg pt-5 pb-3 flex items-center gap-3">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="px-space-lg pt-5 pb-2 flex items-center gap-3">
             <img src="../Images/logo.png"
                  onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../Images/logo.jpg';}else if(this.dataset.t==1){this.dataset.t=2;this.src='../Images/logo.jpeg';}"
                  alt="Toko Mainan Garuda"
@@ -247,8 +241,8 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
                 <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider leading-tight">Merchant Console</span>
             </div>
         </div>
-        <div class="px-space-md pt-2">
-            <nav class="flex flex-col gap-1">
+        <div class="px-space-md" style="margin-top:0 !important;">
+            <nav class="flex flex-col gap-1" style="margin-top:0 !important; padding-top:0 !important;">
                 <a href="?tab=dashboard" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-label-lg text-label-lg transition-all duration-200 <?= $active_tab == 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold shadow-[0_4px_14px_rgba(196,154,108,0.24)]' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' ?>">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span><span>Overview</span>
                 </a>
@@ -315,7 +309,6 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
             <div class="px-space-xl py-space-lg flex flex-col gap-space-lg max-w-[1600px] mx-auto w-full relative z-10">
 
                 <?php
-                // TAB CONTENT ROUTING — each tab lives in its own partial file
                 switch ($active_tab) {
                     case 'products':
                         include 'tab_products.php';
