@@ -1,11 +1,8 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 session_start();
-require 'koneksi.php';
-require 'order_status.php';
-require 'payment_options.php';
+require_once 'koneksi.php';
+require_once 'order_status.php';
+require_once 'payment_options.php';
 ensure_payment_schema($conn);
 
 // Must be logged in
