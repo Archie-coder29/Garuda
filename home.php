@@ -48,9 +48,9 @@ $ACTIVE = 'home';
       <img src="Images/party-games.png" alt="Wooden educational party game toys for children" loading="lazy" class="w-full max-w-md h-[400px] object-cover blob-big shadow-sm">
     </div>
     <div class="flex flex-col gap-space-md">
-      <h2 class="font-headline-xl text-[40px] font-semibold text-on-surface">Party Games</h2>
+      <h2 class="font-headline-xl text-[40px] font-semibold text-on-surface">First Purchase Discount 50%</h2>
       <div class="w-36 border-t-[3px] border-dotted border-outline-variant"></div>
-      <p class="font-body-lg text-on-surface-variant leading-relaxed">Our team is composed of experienced toy experts. They offer educational toys, creative games, and age-appropriate fun for every child.</p>
+      <p class="font-body-lg text-on-surface-variant leading-relaxed">Spark your child’s curiosity and reduce screen time with our modern interactive toys. Enjoy an exclusive 50% discount on your first order at Garuda Toys—valid across all educational collections!</p>
       <a href="shop.php" class="inline-flex items-center gap-2 w-max bg-secondary text-on-secondary font-label-lg font-semibold px-6 py-2.5 rounded-full hover:bg-[#384652] transition-all">Shop now</a>
     </div>
   </div>
