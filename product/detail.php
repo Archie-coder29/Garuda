@@ -6,13 +6,6 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $res = mysqli_query($conn, "SELECT * FROM products WHERE id = '$id'");
 $p = ($res && mysqli_num_rows($res) > 0) ? mysqli_fetch_assoc($res) : null;
 
-$related = [];
-if ($p) {
-    $kat = mysqli_real_escape_string($conn, $p['kategori']);
-    $rel = mysqli_query($conn, "SELECT * FROM products WHERE kategori = '$kat' AND id <> '$id' ORDER BY id DESC LIMIT 4");
-    if ($rel) { while ($r = mysqli_fetch_assoc($rel)) { $related[] = $r; } }
-}
-
 $img = ($p && !empty($p['gambar'])) ? '../Images/' . $p['gambar'] : '../Images/logo.jpg';
 $stok = $p ? (int) $p['stok'] : 0;
 
@@ -49,6 +42,8 @@ $ACTIVE = 'shop';
 </div>
 <?php else: ?>
 
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-space-lg items-start">
+<div class="flex flex-col gap-space-lg min-w-0">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
     <a class="hover:text-primary transition-colors flex items-center gap-1" href="../home.php"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
     <span class="text-outline/60 text-xs">/</span>
@@ -153,24 +148,12 @@ $ACTIVE = 'shop';
     </div>
 </section>
 
-<?php if (count($related) > 0): ?>
-<section class="flex flex-col gap-space-md pt-space-md">
-    <h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Related Products</h2>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-space-md">
-        <?php foreach ($related as $r):
-            $rimg = !empty($r['gambar']) ? '../Images/' . $r['gambar'] : '../Images/logo.jpg';
-        ?>
-        <a href="detail.php?id=<?= $r['id'] ?>" class="group flex flex-col bg-surface-container-lowest rounded-2xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_40px_rgba(74,92,106,0.08)] transition-all">
-            <div class="w-full aspect-square rounded-xl overflow-hidden bg-surface-container-low mb-2">
-                <img src="<?= htmlspecialchars($rimg) ?>" alt="<?= htmlspecialchars($r['nama_produk']) ?> - <?= htmlspecialchars($r['kategori']) ?> wooden toy" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='../Images/logo.jpg'">
-            </div>
-            <span class="font-body-md font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-1"><?= htmlspecialchars($r['nama_produk']) ?></span>
-            <span class="font-headline-sm text-[15px] font-bold text-on-surface">Rp <?= number_format($r['harga'], 0, ',', '.') ?></span>
-        </a>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
+</div>
+
+<aside class="min-w-0 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto">
+<?php $REL_TYPE = 'product'; $REL_ID = $id; include '../partials/related_sidebar.php'; ?>
+</aside>
+</div>
 
 <?php endif; ?>
 </div>

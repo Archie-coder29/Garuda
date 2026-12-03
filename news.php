@@ -58,29 +58,12 @@ $ACTIVE = 'news';
 
 // Previous / next article (by id, within published articles)
 $prev_a = $next_a = null;
-$related = [];
-$toys = [];
 if ($a) {
     $pid = (int) $a['id'];
     $pr = mysqli_query($conn, "SELECT id, judul FROM articles WHERE id < $pid AND LOWER(status)='published' ORDER BY id DESC LIMIT 1");
     if ($pr) { $prev_a = mysqli_fetch_assoc($pr); }
     $nr = mysqli_query($conn, "SELECT id, judul FROM articles WHERE id > $pid AND LOWER(status)='published' ORDER BY id ASC LIMIT 1");
     if ($nr) { $next_a = mysqli_fetch_assoc($nr); }
-
-    // Related articles: same category first, fill with latest others
-    $kat = mysqli_real_escape_string($conn, $a['kategori']);
-    $rr = mysqli_query($conn, "SELECT * FROM articles WHERE id <> $pid AND LOWER(status)='published' AND kategori='$kat' ORDER BY tanggal_rilis DESC LIMIT 3");
-    if ($rr) { while ($row = mysqli_fetch_assoc($rr)) { $related[] = $row; } }
-    if (count($related) < 3) {
-        $need = 3 - count($related);
-        $exclude = implode(',', array_merge([$pid], array_column($related, 'id')));
-        $rr2 = mysqli_query($conn, "SELECT * FROM articles WHERE id NOT IN ($exclude) AND LOWER(status)='published' ORDER BY tanggal_rilis DESC LIMIT $need");
-        if ($rr2) { while ($row = mysqli_fetch_assoc($rr2)) { $related[] = $row; } }
-    }
-
-    // A couple of toys to cross-sell alongside the article
-    $tq = mysqli_query($conn, "SELECT * FROM products ORDER BY id DESC LIMIT 2");
-    if ($tq) { while ($row = mysqli_fetch_assoc($tq)) { $toys[] = $row; } }
 }
 ?>
 <!DOCTYPE html>
@@ -250,7 +233,7 @@ if ($a) {
 
 <!-- ============================== SIDEBAR ============================== -->
 <aside class="lg:col-span-4 flex flex-col gap-space-md">
-<div class="lg:sticky lg:top-24 flex flex-col gap-space-md">
+<div class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto flex flex-col gap-space-md">
 
     <!-- Table of contents (auto-built from headings in the article) -->
     <div id="tocBox" class="hidden bg-surface-container-lowest rounded-2xl p-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
@@ -260,34 +243,8 @@ if ($a) {
         <nav id="tocNav" class="flex flex-col gap-1 font-label-sm text-label-sm text-on-surface-variant"></nav>
     </div>
 
-    <!-- Cross-sell: recommended toys -->
-    <?php if (count($toys) > 0): ?>
-    <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-[0_6px_20px_rgba(0,0,0,0.04)]">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <span class="text-[10px] font-bold tracking-widest text-primary uppercase">From the Shop</span>
-                <h3 class="font-label-lg font-bold text-on-surface">Toys Worth Exploring</h3>
-            </div>
-            <span class="w-8 h-8 rounded-full bg-primary-container/30 text-on-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">extension</span></span>
-        </div>
-        <div class="flex flex-col gap-3">
-        <?php foreach ($toys as $t):
-            $timg = !empty($t['gambar']) ? 'Images/' . $t['gambar'] : 'Images/logo.jpg';
-            $talt = !empty($t['alt_gambar']) ? $t['alt_gambar'] : ($t['nama_produk'] . ' - wooden educational toy');
-        ?>
-        <a href="product/detail.php?id=<?= $t['id'] ?>" class="flex items-center gap-3 p-2.5 rounded-xl bg-surface-container-low hover:bg-primary-container/10 transition-all group">
-            <img src="<?= htmlspecialchars($timg) ?>" alt="<?= htmlspecialchars($talt) ?>" class="w-14 h-14 rounded-lg object-cover bg-surface-container-lowest border border-surface-container shrink-0" onerror="this.src='Images/logo.jpg'">
-            <div class="flex-1 min-w-0">
-                <h4 class="font-label-sm text-label-sm font-bold text-on-surface truncate group-hover:text-primary"><?= htmlspecialchars($t['nama_produk']) ?></h4>
-                <span class="font-label-sm text-label-sm font-extrabold text-primary">Rp <?= number_format($t['harga'], 0, ',', '.') ?></span>
-            </div>
-            <span class="material-symbols-outlined text-[16px] text-outline group-hover:text-primary">chevron_right</span>
-        </a>
-        <?php endforeach; ?>
-        </div>
-        <a href="shop.php" class="block text-center w-full mt-4 py-2.5 px-4 bg-primary hover:bg-primary-container hover:text-on-primary-container text-on-primary rounded-full font-label-sm text-label-sm font-semibold transition-all">Open the Shop <span class="material-symbols-outlined text-[14px] align-middle">arrow_forward</span></a>
-    </div>
-    <?php endif; ?>
+    <!-- Produk & artikel terkait (AI) -->
+    <?php $REL_TYPE = 'article'; $REL_ID = (int) $a['id']; include 'partials/related_sidebar.php'; ?>
 
     <!-- Newsletter -->
     <div class="bg-primary-container/15 rounded-2xl p-6 border border-primary-container/30">
@@ -307,44 +264,6 @@ if ($a) {
 <!-- ============================== END SIDEBAR ============================== -->
 
 </div>
-
-<!-- ============================== RELATED ARTICLES ============================== -->
-<?php if (count($related) > 0): ?>
-<section class="mt-16 pt-12 border-t border-surface-container">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
-        <div>
-            <span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-primary block">Keep Reading</span>
-            <h2 class="font-headline-md text-on-surface font-semibold mt-1">More Articles You Might Like</h2>
-        </div>
-        <a class="font-label-sm text-label-sm font-semibold text-primary hover:text-on-primary-container inline-flex items-center gap-1 group" href="articles.php">
-            View all News &amp; Guides <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-        </a>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-        <?php foreach ($related as $r):
-            $rimg = resolveArticleImage($r);
-            $ralt = resolveArticleAlt($r);
-        ?>
-        <a href="<?= articleLink($r) ?>" <?= !empty($r['external_url']) ? 'target="_blank" rel="noopener"' : '' ?> class="group bg-surface-container-lowest rounded-2xl border border-surface-container overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_28px_rgba(122,88,47,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
-            <div class="h-40 overflow-hidden relative">
-                <img src="<?= htmlspecialchars($rimg) ?>" alt="<?= htmlspecialchars($ralt) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='Images/logo.png';}">
-                <span class="absolute top-3 left-3 bg-surface/90 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full"><?= htmlspecialchars($r['kategori']) ?></span>
-            </div>
-            <div class="p-5 flex-grow flex flex-col justify-between">
-                <div>
-                    <span class="font-label-sm text-[11px] text-outline flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[13px] text-primary">schedule</span><?= readTime($r['konten']) ?> min read</span>
-                    <h3 class="font-label-lg text-on-surface font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2"><?= htmlspecialchars($r['judul']) ?></h3>
-                </div>
-                <div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between font-label-sm text-label-sm text-primary font-semibold">
-                    <span>Read More</span>
-                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </div>
-            </div>
-        </a>
-        <?php endforeach; ?>
-    </div>
-</section>
-<?php endif; ?>
 
 <?php endif; ?>
 </div>
