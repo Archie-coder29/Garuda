@@ -23,13 +23,11 @@ if ($produk) {
     }
 }
 
-// Distinct categories for filter dropdown & mobile chips
-$cat_list = [];
-$cq = mysqli_query($conn, "SELECT DISTINCT kategori FROM products WHERE kategori <> '' ORDER BY kategori ASC");
-if ($cq) { while ($c = mysqli_fetch_assoc($cq)) { $cat_list[] = $c['kategori']; } }
+// Categories (keep in sync with the admin product forms)
+$cat_list = ['Sensory Skills', 'Fine Motor Skills', 'Gross Motor Skills', 'Cognitive'];
 
 // Fixed age ranges for the age filter
-$usia_list = ['0-12 Months', '1-3 Years', '3-5 Years', '5+ Years'];
+$usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years'];
 
 $active_filters_count = ($f_kategori !== '' ? 1 : 0) + ($f_usia !== '' ? 1 : 0);
 
@@ -395,7 +393,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
             <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">storefront</span>
             <span class="font-label-sm text-[10px] mt-0.5">Katalog</span>
         </a>
-        <a href="news.php" class="flex flex-col items-center justify-center min-w-[56px] h-12 text-secondary hover:text-primary transition-colors">
+        <a href="articles.php" class="flex flex-col items-center justify-center min-w-[56px] h-12 text-secondary hover:text-primary transition-colors">
             <span class="material-symbols-outlined text-[22px]">menu_book</span>
             <span class="font-label-sm text-[10px] mt-0.5">Edukasi</span>
         </a>
@@ -415,7 +413,6 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 </div>
 
 <script src="assets/cart.js"></script>
-<script src="assets/cart-fly.js"></script>`
 <script>
 // Toggle mobile age filter drawer
 function toggleMobileAgeDrawer() {

@@ -4,8 +4,8 @@
  * Submits to admin.php via the add_product POST handler.
  */
 $upload_error = isset($_GET['upload_error']) ? $_GET['upload_error'] : '';
-$kategori_list = ['Action Figures', 'Educational Toys', 'Board Games', 'Dolls & Plush', 'Vehicles & RC'];
-$usia_list = ['0-12 Months', '1-3 Years', '3-5 Years', '5+ Years'];
+$kategori_list = ['Sensory Skills', 'Fine Motor Skills', 'Gross Motor Skills', 'Cognitive'];
+$usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years'];
 ?>
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
     <div class="flex flex-col gap-space-xs">

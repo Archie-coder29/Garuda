@@ -15,7 +15,7 @@ if (!$p) {
 }
 
 $upload_error = isset($_GET['upload_error']) ? $_GET['upload_error'] : '';
-$kategori_list = ['Action Figures', 'Educational Toys', 'Board Games', 'Dolls & Plush', 'Vehicles & RC'];
+$kategori_list = ['Sensory Skills', 'Fine Motor Skills', 'Gross Motor Skills', 'Cognitive'];
 $current_img = !empty($p['gambar']) ? '../Images/' . $p['gambar'] : '../Images/logo.jpg';
 $current_alt = !empty($p['alt_gambar']) ? $p['alt_gambar'] : $p['nama_produk'];
 ?>
@@ -90,7 +90,7 @@ $current_alt = !empty($p['alt_gambar']) ? $p['alt_gambar'] : $p['nama_produk'];
             <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
                 <div class="md:col-span-12 flex flex-col gap-1.5">
                     <label class="font-label-md font-semibold">Age Range <span class="text-error">*</span></label>
-                    <?php $usia_list = ['0-12 Months', '1-3 Years', '3-5 Years', '5+ Years']; ?>
+                    <?php $usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years']; ?>
                     <select name="usia" class="w-full h-11 px-4 rounded-full bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none cursor-pointer">
                         <?php foreach ($usia_list as $u): ?>
                             <option value="<?= htmlspecialchars($u) ?>" <?= ($p['usia'] ?? '') === $u ? 'selected' : '' ?>><?= htmlspecialchars($u) ?></option>
