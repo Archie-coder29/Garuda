@@ -5,7 +5,7 @@ require_once 'shipping_options.php';
 require_once 'payment_options.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header('Location: ' . (($_GET['buy'] ?? '') === '1' ? 'login?next=buy' : 'login'));
     exit;
 }
 
@@ -53,7 +53,7 @@ $ACTIVE = 'shop';
   <!-- Header -->
   <section class="flex flex-col gap-space-xs pt-2">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-      <a class="hover:text-primary transition-colors flex items-center gap-1" href="shop.php">
+      <a class="hover:text-primary transition-colors flex items-center gap-1" href="shop">
         <span class="material-symbols-outlined text-[16px]">storefront</span><span>Shop</span>
       </a>
       <span class="text-outline/60 text-xs">/</span>
@@ -68,7 +68,7 @@ $ACTIVE = 'shop';
     <span class="material-symbols-outlined text-[56px] text-outline">remove_shopping_cart</span>
     <h2 class="font-headline-md text-on-surface font-semibold">Your cart is empty</h2>
     <p class="font-body-md">Add some products before checking out.</p>
-    <a href="shop.php" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+    <a href="shop" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
       <span class="material-symbols-outlined text-[18px]">storefront</span> Go to Shop
     </a>
   </div>
@@ -222,7 +222,7 @@ $ACTIVE = 'shop';
         <span class="material-symbols-outlined text-[20px]">lock</span>
         <span>Place Order &amp; Pay</span>
       </button>
-      <a href="shop.php" class="text-center font-label-md text-on-surface-variant hover:text-primary">Continue shopping</a>
+      <a href="shop" class="text-center font-label-md text-on-surface-variant hover:text-primary">Continue shopping</a>
     </div>
 
   </div>
@@ -243,7 +243,7 @@ $ACTIVE = 'shop';
 
 <?php include 'partials/customer_footer.php'; ?>
 
-<script src="assets/cart.js"></script>
+<script src="assets/cart.js?v=3"></script>
 <script>
 // =========================================================
 // INTERACTIVE MAP & EDIT LOCATION LOGIC (Leaflet + OSM)
@@ -352,7 +352,7 @@ function saveAddress() {
   btn.disabled = true;
   btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span><span>Saving...</span>';
 
-  fetch('update_location.php', {
+  fetch('update-location', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -389,7 +389,7 @@ function saveAddress() {
 // CART SUMMARY & ORDER LOGIC
 // =========================================================
 function rupiah(n){ return 'Rp ' + Number(n).toLocaleString('id-ID'); }
-function getCart(){ try { return JSON.parse(localStorage.getItem('garuda_cart')) || []; } catch(e){ return []; } }
+function getCart() { return Cart.purchaseItems(); }
 
 function selectedShippingCost() {
   const r = document.querySelector('input[name="shipping"]:checked');
@@ -466,7 +466,7 @@ function placeOrder() {
 
   Cart.placeOrder(r.value, p.value, function (res) {
     if (res.success) {
-      window.location.href = res.redirect_url || ('order.php?id=' + res.transaction_id);
+      window.location.href = res.redirect_url || ('order?id=' + res.transaction_id);
     } else {
       alert(res.message || 'Checkout failed.');
       if (btn) {

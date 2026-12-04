@@ -1,0 +1,27 @@
+RewriteEngine On
+
+# Redirect older page bookmarks. POST handlers also remain reachable at their old URLs.
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)(?:home|shop|about|login|logout|history|payment|order)\.php[?\s]
+RewriteRule ^(home|shop|about|login|logout|history|payment|order)\.php$ %1$1 [R=302,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)favorites\.php[?\s]
+RewriteRule ^favorites\.php$ %1wishlist [R=302,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)articles\.php[?\s]
+RewriteRule ^articles\.php$ %1news [R=302,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)admin/admin\.php[?\s]
+RewriteRule ^admin/admin\.php$ %1admin/panel [R=302,L]
+
+RewriteRule ^(home|shop|about|login|logout|history|payment|order|checkout)$ $1.php [L]
+RewriteRule ^wishlist$ favorites.php [L]
+RewriteRule ^news$ articles.php [L]
+RewriteRule ^news/([a-zA-Z0-9-]+)$ news.php?article=$1 [QSA,L]
+RewriteRule ^product/([0-9]+)(?:-[a-z0-9-]+)?$ product/detail.php?id=$1 [QSA,L]
+RewriteRule ^confirm-payment$ confirm_payment.php [L]
+RewriteRule ^update-location$ update_location.php [L]
+RewriteRule ^related-refresh$ related_refresh.php [L]
+RewriteRule ^admin/panel$ admin/admin.php [L]
+RewriteRule ^admin/stats$ admin/stats.php [L]
+RewriteRule ^admin/upload-media$ admin/upload_media.php [L]

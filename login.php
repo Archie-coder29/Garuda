@@ -67,9 +67,10 @@ if (isset($_POST['login'])) {
             
             // Redirect otomatis berdasarkan role
             if (strtolower($user['role']) === 'admin') {
-                header("Location: admin/admin.php");
+                header("Location: admin/panel");
             } else {
-                header("Location: home.php");
+                $destination = ($_GET['next'] ?? '') === 'buy' ? 'payment?buy=1' : 'home';
+                header('Location: ' . $destination);
             }
             exit;
         } else {
@@ -179,7 +180,7 @@ if (isset($_POST['login'])) {
             
             <!-- Logo Header -->
             <div class="text-center mb-4">
-                <a href="home.php">
+                <a href="home">
                     <!-- Pastikan path gambar logo sesuai dengan folder Anda -->
                     <img src="Images/logo.jpg" alt="Logo Garuda" style="height: 60px; object-fit: contain;">
                 </a>
@@ -280,7 +281,7 @@ if (isset($_POST['login'])) {
             
             <!-- Tombol Kembali ke Home -->
             <div class="text-center mt-4">
-                <a href="home.php" class="text-muted small text-decoration-none">< Kembali ke Beranda</a>
+                <a href="home" class="text-muted small text-decoration-none">< Kembali ke Beranda</a>
             </div>
 
         </div>

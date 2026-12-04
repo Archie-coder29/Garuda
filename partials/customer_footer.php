@@ -14,10 +14,11 @@ $BASE = isset($BASE) ? $BASE : '';
 </div>
 <div class="flex flex-col gap-3">
 <span class="font-label-lg text-label-lg text-primary font-bold uppercase tracking-wider">Menu</span>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>home.php">Home</a>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>articles.php">News</a>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>shop.php">Shop</a>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>history.php">Order History</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>home">Home</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>news">News</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>shop">Shop</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>history">Order History</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>about">About Company</a>
 </div>
 <div class="flex flex-col gap-3">
 <span class="font-label-lg text-label-lg text-primary font-bold uppercase tracking-wider">Store Galleries</span>

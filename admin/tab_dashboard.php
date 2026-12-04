@@ -102,7 +102,7 @@
   }
 
   function load() {
-    fetch('stats.php', { cache: 'no-store' })
+    fetch('stats', { cache: 'no-store' })
       .then(r => r.json())
       .then(d => { if (!d.error) render(d); })
       .catch(() => {});

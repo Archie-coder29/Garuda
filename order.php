@@ -5,7 +5,7 @@ require 'payment_options.php';
 require 'order_status.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 ensure_payment_schema($conn);
@@ -17,7 +17,7 @@ $q = mysqli_query($conn, "SELECT * FROM transactions WHERE id = $trx_id AND user
 $order = $q ? mysqli_fetch_assoc($q) : null;
 
 if (!$order) {
-    header("Location: history.php");
+    header("Location: history");
     exit;
 }
 
@@ -71,7 +71,7 @@ $ACTIVE = 'shop';
   <!-- Breadcrumb & Header -->
   <section class="flex flex-col gap-space-xs pt-2">
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-      <a class="hover:text-primary transition-colors flex items-center gap-1" href="history.php">
+      <a class="hover:text-primary transition-colors flex items-center gap-1" href="history">
         <span class="material-symbols-outlined text-[16px]">receipt_long</span><span>Order History</span>
       </a>
       <span class="text-outline/60 text-xs">/</span>
@@ -229,7 +229,7 @@ $ACTIVE = 'shop';
         <span>I Have Paid (Simulate Payment)</span>
       </button>
       <?php endif; ?>
-      <a href="history.php" class="w-full sm:w-auto px-6 h-12 rounded-full border border-outline-variant hover:border-primary text-on-surface font-label-lg font-semibold flex items-center justify-center gap-2 transition-colors">
+      <a href="history" class="w-full sm:w-auto px-6 h-12 rounded-full border border-outline-variant hover:border-primary text-on-surface font-label-lg font-semibold flex items-center justify-center gap-2 transition-colors">
         <span class="material-symbols-outlined text-[18px]">receipt_long</span>
         <span>View Order History</span>
       </a>
@@ -264,7 +264,19 @@ $ACTIVE = 'shop';
 
 <?php include 'partials/customer_footer.php'; ?>
 
+<dialog id="paymentSuccess" aria-labelledby="paymentSuccessTitle" class="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-surface-container-lowest p-6 text-center text-on-surface shadow-xl backdrop:bg-black/40">
+  <span class="material-symbols-outlined text-4xl text-green-700" aria-hidden="true">check_circle</span>
+  <h2 id="paymentSuccessTitle" class="mt-2 font-headline-md font-semibold">Payment Successful</h2>
+  <p class="mt-2 text-on-surface-variant">Your order is now marked as paid.</p>
+  <form method="dialog" class="mt-5">
+    <button type="submit" autofocus class="rounded-full bg-primary px-6 py-2 font-semibold text-on-primary">Done</button>
+  </form>
+</dialog>
+
 <script>
+const paymentSuccess = document.getElementById('paymentSuccess');
+paymentSuccess.addEventListener('close', () => window.location.reload());
+
 function copyText(text, btn) {
   navigator.clipboard.writeText(text).then(() => {
     const orig = btn.innerHTML;
@@ -278,7 +290,7 @@ function confirmPayment() {
   btn.disabled = true;
   btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">progress_activity</span><span>Verifying Payment...</span>';
 
-  fetch('confirm_payment.php', {
+  fetch('confirm-payment', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ transaction_id: <?= $trx_id ?>, token: '<?= htmlspecialchars($order['pay_token'] ?? '') ?>' })
@@ -286,7 +298,7 @@ function confirmPayment() {
   .then(r => r.json())
   .then(res => {
     if (res.success) {
-      window.location.reload();
+      paymentSuccess.showModal();
     } else {
       alert(res.message || 'Verification failed.');
       btn.disabled = false;
@@ -296,6 +308,7 @@ function confirmPayment() {
   .catch(() => {
     alert('Network error.');
     btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>I Have Paid (Simulate Payment)</span>';
   });
 }
 
@@ -308,6 +321,7 @@ function confirmPayment() {
   function tick() {
     const diff = deadline - Date.now();
     if (diff <= 0) {
+      if (paymentSuccess.open) return;
       box.textContent = '00:00';
       window.location.reload();
       return;

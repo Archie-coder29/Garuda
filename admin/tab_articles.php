@@ -57,7 +57,7 @@ if (isset($_GET['edit'])) {
     </div>
 
     <?php $cover_err = isset($_GET['cover_error']) ? $_GET['cover_error'] : ''; ?>
-    <form method="POST" action="admin.php?tab=articles" enctype="multipart/form-data" class="flex flex-col gap-space-md">
+    <form method="POST" action="panel?tab=articles" enctype="multipart/form-data" class="flex flex-col gap-space-md">
         <?php if ($edit_mode): ?>
             <input type="hidden" name="article_id" value="<?= (int) $edit_data['id'] ?>"/>
         <?php endif; ?>
@@ -210,7 +210,7 @@ if (isset($_GET['edit'])) {
                             <a href="?tab=articles&edit=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-primary-container/30 text-on-surface-variant hover:text-primary items-center justify-center transition-all" title="Edit Artikel">
                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                             </a>
-                            <a href="admin.php?delete_article=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-error-container text-on-surface-variant hover:text-error items-center justify-center transition-all" onclick="return confirm('Hapus artikel ini?');" title="Hapus Artikel">
+                            <a href="panel?delete_article=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-error-container text-on-surface-variant hover:text-error items-center justify-center transition-all" onclick="return confirm('Hapus artikel ini?');" title="Hapus Artikel">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </a>
                         </div>
@@ -270,7 +270,7 @@ tinymce.init({
   // Allow video/iframe embeds and inline styles so fonts/colors survive
   extended_valid_elements: 'span[style|class],iframe[src|width|height|frameborder|allowfullscreen],video[*],source[*],figure[*],figcaption[*]',
   // Upload images/files to our endpoint
-  images_upload_url: 'upload_media.php',
+  images_upload_url: 'upload-media',
   automatic_uploads: true,
   file_picker_types: 'image media file',
   file_picker_callback: function (callback, value, meta) {
@@ -287,7 +287,7 @@ tinymce.init({
         : file.name;
       var fd = new FormData();
       fd.append('file', file);
-      fetch('upload_media.php', { method: 'POST', body: fd })
+      fetch('upload-media', { method: 'POST', body: fd })
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (res.location) { callback(res.location, { alt: altText, title: altText }); }
@@ -303,7 +303,7 @@ tinymce.init({
   }
 });
 // Sync editor content into the textarea right before submitting
-document.querySelector('form[action="admin.php?tab=articles"]').addEventListener('submit', function () {
+document.querySelector('form[action="panel?tab=articles"]').addEventListener('submit', function () {
   if (window.tinymce) tinymce.triggerSave();
 });
 </script>

@@ -227,7 +227,7 @@
     }
     function executeDeleteUser() {
         const targetId = document.getElementById('deleteTargetId').value;
-        window.location.href = 'admin.php?delete_user=' + targetId;
+        window.location.href = 'panel?delete_user=' + targetId;
     }
     document.getElementById('searchInput')?.addEventListener('input', function(e) {
         const query = e.target.value.toLowerCase();

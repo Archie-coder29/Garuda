@@ -1,15 +1,31 @@
 <?php
 session_start();
 require 'koneksi.php';
+require 'partials/article_links.php';
+require 'partials/routes.php';
+require 'partials/article_translation.php';
+$articleLanguage = article_language();
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$res = mysqli_query($conn, "SELECT * FROM articles WHERE id = '$id'");
+$slug = is_string($_GET['article'] ?? null) ? $_GET['article'] : '';
+$id = ctype_digit($slug) ? (int) $slug : (int) ($_GET['id'] ?? 0);
+$lookup = "id = $id";
+if ($slug !== '' && !ctype_digit($slug)) {
+    $safeSlug = mysqli_real_escape_string($conn, $slug);
+    $lookup = "LOWER(TRIM(slug)) = LOWER('$safeSlug')";
+}
+$res = mysqli_query($conn, "SELECT * FROM articles WHERE $lookup AND LOWER(status) = 'published' ORDER BY id LIMIT 1");
 $a = ($res && mysqli_num_rows($res) > 0) ? mysqli_fetch_assoc($res) : null;
+$BASE = $slug !== '' ? '../' : '';
+if ($a) {
+    redirect_legacy_detail('news.php', article_path($a));
+} else {
+    http_response_code(404);
+}
 
-// If this article is an external link, redirect straight to it.
-if ($a && !empty($a['external_url'])) {
-    header('Location: ' . $a['external_url']);
-    exit;
+$externalUrl = article_external_url($a['external_url'] ?? '');
+$konten_html = '';
+if ($a && $externalUrl === '') {
+    $konten_html = prepare_article_body($a['konten'], $a['judul'], $articleLanguage, $translationUnavailable, $BASE);
 }
 
 function resolveArticleImage($row) {
@@ -43,36 +59,35 @@ function readTime($konten) {
     $words = str_word_count(strip_tags((string) $konten));
     return max(1, (int) ceil($words / 200));
 }
-function articleLink($a) {
-    if (!empty($a['external_url'])) { return htmlspecialchars($a['external_url']); }
-    return 'news.php?id=' . (int) $a['id'];
+function articleLink($a, $base) {
+    $url = article_external_url($a['external_url'] ?? '');
+    return $url !== '' ? $url : $base . article_path($a);
 }
 
 $PAGE_TITLE = ($a ? $a['judul'] : 'News not found') . ' - Toko Mainan Garuda';
 if ($a) {
-    $META_DESC = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($a['konten']))), 0, 155);
+    $META_DESC = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($konten_html ?: $a['konten']))), 0, 155);
     $META_KEYWORDS = strtolower($a['kategori']) . ', ' . (!empty($a['tags']) ? $a['tags'] . ', ' : '') . 'wooden educational toys, parenting tips, Montessori toys';
 }
-$BASE = '';
 $ACTIVE = 'news';
 
 // Previous / next article (by id, within published articles)
 $prev_a = $next_a = null;
 if ($a) {
     $pid = (int) $a['id'];
-    $pr = mysqli_query($conn, "SELECT id, judul FROM articles WHERE id < $pid AND LOWER(status)='published' ORDER BY id DESC LIMIT 1");
+    $pr = mysqli_query($conn, "SELECT id, judul, slug, external_url FROM articles WHERE id < $pid AND LOWER(status)='published' ORDER BY id DESC LIMIT 1");
     if ($pr) { $prev_a = mysqli_fetch_assoc($pr); }
-    $nr = mysqli_query($conn, "SELECT id, judul FROM articles WHERE id > $pid AND LOWER(status)='published' ORDER BY id ASC LIMIT 1");
+    $nr = mysqli_query($conn, "SELECT id, judul, slug, external_url FROM articles WHERE id > $pid AND LOWER(status)='published' ORDER BY id ASC LIMIT 1");
     if ($nr) { $next_a = mysqli_fetch_assoc($nr); }
 }
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <?php include 'partials/head.php'; ?>
 </head>
 <body class="bg-background font-body-md text-body-md text-on-surface antialiased">
-<script>window.BASE = ''; window.IS_LOGGED_IN = <?= isset($_SESSION['user_id']) ? 'true' : 'false' ?>;</script>
+<script>window.BASE = <?= json_encode($BASE) ?>; window.IS_LOGGED_IN = <?= isset($_SESSION['user_id']) ? 'true' : 'false' ?>;</script>
 
 <?php include 'partials/customer_header.php'; ?>
 
@@ -81,9 +96,9 @@ if ($a) {
 <div class="bg-primary-container/10 border-b border-surface-container pt-20">
 <div class="max-w-7xl mx-auto px-gutter py-3 flex flex-wrap items-center justify-between gap-3">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant overflow-x-auto whitespace-nowrap">
-<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="home.php"><span class="material-symbols-outlined text-[14px]">home</span><span>Home</span></a>
+<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="<?= $BASE ?>home"><span class="material-symbols-outlined text-[14px]">home</span><span>Home</span></a>
 <span class="text-outline/60 text-[10px]">/</span>
-<a class="hover:text-primary transition-colors" href="articles.php">News</a>
+<a class="hover:text-primary transition-colors" href="<?= $BASE ?>news">News</a>
 <span class="text-outline/60 text-[10px]">/</span>
 <span class="text-primary font-semibold truncate max-w-[220px] sm:max-w-md"><?= htmlspecialchars($a['judul']) ?></span>
 </nav>
@@ -103,7 +118,7 @@ if ($a) {
 <div class="py-24 flex flex-col items-center justify-center text-center gap-3 text-on-surface-variant">
     <span class="material-symbols-outlined text-[56px] text-outline">search_off</span>
     <h1 class="font-headline-md text-on-surface font-semibold">News not found</h1>
-    <a href="articles.php" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to News</a>
+    <a href="<?= $BASE ?>news" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to News</a>
 </div>
 <?php else: ?>
 
@@ -144,10 +159,10 @@ if ($a) {
         </div>
         <div class="flex items-center gap-2">
             <span class="text-[11px] font-medium text-outline mr-1 hidden sm:inline">Share:</span>
-            <a href="https://wa.me/?text=<?= urlencode($a['judul'] . ' - ' . articleLink($a)) ?>" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-[#4E9F3D]/10 text-[#4E9F3D] hover:bg-[#4E9F3D] hover:text-white transition-all flex items-center justify-center" title="Share via WhatsApp">
+            <a href="https://wa.me/?text=<?= urlencode($a['judul'] . ' - ' . articleLink($a, $BASE)) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-[#4E9F3D]/10 text-[#4E9F3D] hover:bg-[#4E9F3D] hover:text-white transition-all flex items-center justify-center" title="Share via WhatsApp">
                 <span class="material-symbols-outlined text-[18px]">chat</span>
             </a>
-            <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode(articleLink($a)) ?>" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-secondary-container/60 text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all flex items-center justify-center" title="Share on Facebook">
+            <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode(articleLink($a, $BASE)) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-secondary-container/60 text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all flex items-center justify-center" title="Share on Facebook">
                 <span class="material-symbols-outlined text-[18px]">thumb_up</span>
             </a>
             <button type="button" onclick="copyArticleLink()" class="w-9 h-9 rounded-full bg-primary-container/20 text-primary hover:bg-primary hover:text-on-primary transition-all flex items-center justify-center" title="Copy link">
@@ -159,7 +174,7 @@ if ($a) {
     <!-- Hero / Header image -->
     <figure class="mb-8">
         <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-surface-container-low shadow-sm">
-            <img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($img_alt) ?>" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='Images/logo.png';}">
+            <img src="<?= htmlspecialchars($BASE . $img) ?>" alt="<?= htmlspecialchars($img_alt) ?>" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='<?= $BASE ?>Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='<?= $BASE ?>Images/logo.png';}">
         </div>
         <?php if (!empty($a['alt_gambar'])): ?>
         <figcaption class="mt-2 text-center font-label-sm text-outline"><?= htmlspecialchars($a['alt_gambar']) ?></figcaption>
@@ -174,19 +189,16 @@ if ($a) {
             </div>
             <div>
                 <h4 class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold mb-1">Key Takeaway</h4>
-                <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed"><?= htmlspecialchars(mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($a['konten']))), 0, 180)) ?>…</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed"><?= htmlspecialchars(mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($konten_html ?: $a['konten']))), 0, 180)) ?>…</p>
             </div>
         </div>
     </div>
 
-    <?php
-    // Content is authored in the admin rich-text editor (HTML). Render as HTML.
-    $konten_html = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $a['konten']);
-    if ($konten_html === strip_tags($konten_html)) {
-        $konten_html = nl2br(htmlspecialchars($a['konten']));
-    }
-    ?>
-    <div id="articleBody" class="article-content font-body-lg text-body-lg text-on-surface leading-relaxed"><?= $konten_html ?></div>
+    <div id="articleBody" lang="<?= !empty($translationUnavailable) ? 'und' : $articleLanguage ?>" class="article-content font-body-lg text-body-lg text-on-surface leading-relaxed"><?php if ($externalUrl !== ''): ?>
+        <a href="<?= htmlspecialchars($externalUrl) ?>"<?= article_external_attributes($externalUrl) ?>>Read the original article</a>
+    <?php else: ?>
+        <?= $konten_html ?>
+    <?php endif; ?></div>
 
     <!-- Tags -->
     <?php if (!empty($a['tags'])): ?>
@@ -214,13 +226,13 @@ if ($a) {
     <?php if ($prev_a || $next_a): ?>
     <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <?php if ($prev_a): ?>
-        <a class="p-4 rounded-xl border border-surface-container hover:border-primary bg-surface-container-lowest hover:bg-primary-container/5 transition-all flex flex-col gap-2" href="news.php?id=<?= $prev_a['id'] ?>">
+        <a class="p-4 rounded-xl border border-surface-container hover:border-primary bg-surface-container-lowest hover:bg-primary-container/5 transition-all flex flex-col gap-2" href="<?= htmlspecialchars(articleLink($prev_a, $BASE)) ?>"<?= !empty(article_external_url($prev_a['external_url'])) ? article_external_attributes(articleLink($prev_a, $BASE)) : '' ?>>
             <span class="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">arrow_back</span> Previous Article</span>
             <p class="font-label-md text-on-surface font-semibold line-clamp-2"><?= htmlspecialchars($prev_a['judul']) ?></p>
         </a>
         <?php else: ?><div></div><?php endif; ?>
         <?php if ($next_a): ?>
-        <a class="p-4 rounded-xl border border-surface-container hover:border-primary bg-surface-container-lowest hover:bg-primary-container/5 transition-all flex flex-col gap-2 text-right" href="news.php?id=<?= $next_a['id'] ?>">
+        <a class="p-4 rounded-xl border border-surface-container hover:border-primary bg-surface-container-lowest hover:bg-primary-container/5 transition-all flex flex-col gap-2 text-right" href="<?= htmlspecialchars(articleLink($next_a, $BASE)) ?>"<?= !empty(article_external_url($next_a['external_url'])) ? article_external_attributes(articleLink($next_a, $BASE)) : '' ?>>
             <span class="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center justify-end gap-1">Next Article <span class="material-symbols-outlined text-[13px]">arrow_forward</span></span>
             <p class="font-label-md text-on-surface font-semibold line-clamp-2"><?= htmlspecialchars($next_a['judul']) ?></p>
         </a>
@@ -272,6 +284,7 @@ if ($a) {
 <style>
 .article-content h1,.article-content h2,.article-content h3{font-weight:600;line-height:1.3;margin:1.4em 0 .6em;color:#1b1c1c;}
 .article-content h1{font-size:28px;} .article-content h2{font-size:23px;} .article-content h3{font-size:19px;}
+.article-content h2,.article-content h3{scroll-margin-top:88px;}
 .article-content p{margin:0 0 1.1em;}
 .article-content a{color:#7a582f;text-decoration:underline;}
 .article-content ul,.article-content ol{margin:0 0 1.1em 1.5em;} .article-content ul{list-style:disc;} .article-content ol{list-style:decimal;}
@@ -285,7 +298,7 @@ if ($a) {
 <?php include 'partials/customer_footer.php'; ?>
 <?php include 'partials/news_translate.php'; ?>
 
-<script src="assets/cart.js"></script>
+<script src="<?= $BASE ?>assets/cart.js?v=3"></script>
 <script>
 function copyArticleLink() {
   navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied to clipboard!'));
@@ -298,10 +311,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!body || !tocBox || !tocNav) return;
   const headings = body.querySelectorAll('h2, h3');
   if (headings.length === 0) return;
-  let i = 0;
-  headings.forEach(h => {
-    i++;
-    const id = 'section-' + i;
+  headings.forEach((h, index) => {
+    const id = h.id || 'section-' + (index + 1);
     h.id = id;
     const link = document.createElement('a');
     link.href = '#' + id;
@@ -309,11 +320,14 @@ document.addEventListener('DOMContentLoaded', function () {
     link.className = 'py-1.5 px-2 rounded-lg hover:bg-primary-container/15 hover:text-primary transition-colors border-l-2 border-transparent hover:border-primary' + (h.tagName === 'H3' ? ' ml-3 text-[12px]' : ' font-medium');
     link.addEventListener('click', function (e) {
       e.preventDefault();
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', link.hash);
+      h.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     });
     tocNav.appendChild(link);
   });
   tocBox.classList.remove('hidden');
+  const initialHeading = Array.from(headings).find(h => '#' + h.id === window.location.hash);
+  if (initialHeading) initialHeading.scrollIntoView();
 });
 </script>
 </body>

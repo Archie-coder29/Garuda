@@ -16,10 +16,11 @@
   function saveCart(c) { localStorage.setItem(CART_KEY, JSON.stringify(c)); }
   function rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
 
-  function requireLogin() {
+  function requireLogin(returnToBuy = false, pendingItem = null) {
     if (!LOGGED_IN) {
       if (confirm('You need to sign in first to use the cart. Go to the login page now?')) {
-        window.location.href = BASE + 'login.php';
+        if (returnToBuy) sessionStorage.setItem('garuda_buy_now', JSON.stringify(pendingItem));
+        window.location.href = BASE + (returnToBuy ? 'login?next=buy' : 'login');
       }
       return false;
     }
@@ -27,7 +28,7 @@
   }
 
   // Add one unit of a product (or increment qty if already present)
-  function addItem(data, qty) {
+  function addItem(data, qty, card) {
     if (!requireLogin()) return;
     const addQty = Math.max(1, parseInt(qty, 10) || 1);
     let cart = getCart();
@@ -39,6 +40,46 @@
     }
     saveCart(cart);
     afterChange();
+    showFeedback(card, "Added to Cart");
+  }
+
+  let leavingForCheckout = false;
+  function buyNow(data, qty, card) {
+    const image = card?.querySelector('img') || card?.closest('section')?.querySelector('img');
+    const item = { id: data.id, name: data.name, price: Number(data.price), img: image?.currentSrc || image?.src || data.img, qty: Math.max(1, parseInt(qty, 10) || 1) };
+    if (leavingForCheckout || !requireLogin(true, item)) return;
+    sessionStorage.setItem('garuda_buy_now', JSON.stringify(item));
+    leavingForCheckout = true;
+    showFeedback(card, 'Opening Checkout');
+    setTimeout(() => { window.location.href = BASE + 'payment?buy=1'; }, 650);
+  }
+
+  window.addEventListener('pageshow', () => { leavingForCheckout = false; });
+
+  function showFeedback(card, message) {
+    if (card) document.dispatchEvent(new CustomEvent('cartfeedback', { detail: { card, message } }));
+  }
+
+  function purchaseItems() {
+    if (new URLSearchParams(window.location.search).get('buy') !== '1') return getCart();
+    try {
+      const item = JSON.parse(sessionStorage.getItem('garuda_buy_now'));
+      return item ? [item] : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function syncCards() {
+    document.querySelectorAll('.product-item').forEach(card => {
+      const heart = card.querySelector('.fav-btn');
+      if (heart) {
+        const saved = isFav(card.dataset.id);
+        heart.setAttribute('aria-pressed', String(saved));
+        heart.setAttribute('aria-label', saved ? 'Remove from Wishlist' : 'Save to Wishlist');
+        heart.firstElementChild.style.fontVariationSettings = saved ? "'FILL' 1" : "'FILL' 0";
+      }
+    });
   }
 
   function removeItem(id) {
@@ -73,6 +114,7 @@
   // Called after any cart mutation: refresh badge, product buttons, modal
   function afterChange() {
     updateBadge();
+    syncCards();
     if (typeof window.syncProductButtons === 'function') window.syncProductButtons();
     renderCart();
   }
@@ -143,17 +185,18 @@
     if (!requireLogin()) return;
     const cart = getCart();
     if (cart.length === 0) return;
-    window.location.href = BASE + 'payment.php';
+    window.location.href = BASE + 'payment';
   }
 
   // Called by payment.php to finalize the order after shipping is chosen
   // Called by payment.php to finalize the order after shipping & payment are chosen
   function placeOrder(shippingKey, paymentKey, onDone) {
     if (!requireLogin()) return;
-    const cart = getCart();
+    const direct = new URLSearchParams(window.location.search).get('buy') === '1';
+    const cart = purchaseItems();
     if (cart.length === 0) { onDone && onDone({ success: false, message: 'Your cart is empty.' }); return; }
 
-    fetch(BASE + 'checkout.php', {
+    fetch(BASE + 'checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -164,7 +207,10 @@
     })
     .then(r => r.json())
     .then(res => {
-      if (res.success) { saveCart([]); }
+      if (res.success) {
+        if (direct) sessionStorage.removeItem('garuda_buy_now');
+        else saveCart([]);
+      }
       onDone && onDone(res);
     })
     .catch(() => { onDone && onDone({ success: false, message: 'An error occurred during checkout.' }); });
@@ -181,13 +227,16 @@
     if (idx > -1) { fav.splice(idx, 1); }
     else { fav.push({ id: String(data.id), name: data.name, price: Number(data.price), img: data.img }); }
     saveFav(fav);
-    if (typeof window.syncFavButtons === 'function') window.syncFavButtons();
+    syncCards();
+    window.dispatchEvent(new Event('favoriteschange'));
   }
-  window.Fav = { toggle: toggleFav, has: isFav };
+  window.Fav = { toggle: toggleFav, has: isFav, getAll: getFav };
 
   // Public API
   window.Cart = {
     add: addItem,
+    buyNow: buyNow,
+    purchaseItems: purchaseItems,
     setQty: setQty,
     remove: removeItem,
     inc: incQty,
@@ -203,9 +252,11 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     updateBadge();
+    syncCards();
     if (typeof window.syncProductButtons === 'function') window.syncProductButtons();
   });
-  window.addEventListener('storage', function (e) { if (e.key === CART_KEY) afterChange(); });
+  window.addEventListener('storage', function (e) { if (e.key === CART_KEY) afterChange();
+    if (e.key === FAV_KEY) syncCards(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 })();
 
@@ -274,7 +325,7 @@
       { transform: 'translate(0,0) scale(1)', opacity: 1 },
       { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - 80}px) scale(.5)`, opacity: 1, offset: 0.45 },
       { transform: `translate(${dx}px, ${dy}px) scale(.08)`, opacity: 0.4 }
-    ], { duration: 800, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => {
+    ], { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => {
       img.remove();
       if (icon) {
         icon.animate(
@@ -286,14 +337,15 @@
   }
 
   let toast, timer;
-  function showToast(data) {
+  function showToast(data, message) {
     if (!toast) {
       toast = document.createElement('div');
       toast.className = 'cart-toast';
       toast.setAttribute('role', 'status');
-      toast.innerHTML = '<img alt=""><div><strong>✓ Masuk ke keranjang</strong><span></span></div>';
+      toast.innerHTML = '<img alt=""><div><strong>Added to Cart</strong><span></span></div>';
       document.body.appendChild(toast);
     }
+    toast.querySelector('strong').textContent = message;
     toast.querySelector('img').src = data.img;
     toast.querySelector('span').textContent = data.name;
     requestAnimationFrame(() => toast.classList.add('show'));
@@ -301,19 +353,8 @@
     timer = setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
-  // Fase capture: tombol ditangkap sebelum isinya diganti oleh syncProductButtons
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.add-cart-btn, .add-cart-btn-mobile, #detailAddBtn');
-    if (!btn || btn.disabled) return;
-    const card = btn.closest('.product-item') || btn.closest('#productInfo');
-    if (!card) return;
-    if (!window.IS_LOGGED_IN) return; // cart.js akan minta login dulu
-
-    // Tunggu Cart.add selesai, animasi hanya jika produk benar-benar masuk
-    setTimeout(() => {
-      if (window.Cart && Cart.inCart && !Cart.inCart(card.dataset.id)) return;
-      flyToCart(card);
-      showToast(card.dataset);
-    }, 50);
-  }, true);
+  document.addEventListener('cartfeedback', ({ detail: { card, message } }) => {
+    flyToCart(card);
+    showToast(card.dataset, message);
+  });
 })();

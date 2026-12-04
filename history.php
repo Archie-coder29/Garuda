@@ -7,7 +7,7 @@ ensure_payment_schema($conn);
 
 // Must be logged in
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 $user_id = (int) $_SESSION['user_id'];
@@ -23,7 +23,7 @@ if (isset($_POST['retur_id'])) {
             mysqli_query($conn, "UPDATE transactions SET status='retur', retur_at=NOW() WHERE id=$rid AND user_id=$user_id");
         }
     }
-    header("Location: history.php");
+    header("Location: history");
     exit;
 }
 
@@ -64,7 +64,7 @@ $ACTIVE = '';
 
 <section class="flex flex-col gap-space-xs pt-2">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-<a class="hover:text-primary transition-colors flex items-center gap-1" href="home.php"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="home"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
 <span class="text-outline/60 text-xs">/</span>
 <span class="text-primary font-semibold">Order History</span>
 </nav>
@@ -77,7 +77,7 @@ $ACTIVE = '';
     <span class="material-symbols-outlined text-[56px] text-outline">receipt_long</span>
     <h2 class="font-headline-md text-on-surface font-semibold">No orders yet</h2>
     <p class="font-body-md">Once you check out, your orders will appear here.</p>
-    <a href="shop.php" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+    <a href="shop" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
         <span class="material-symbols-outlined text-[18px]">storefront</span> Start Shopping
     </a>
 </div>
@@ -156,7 +156,7 @@ $ACTIVE = '';
                     <span class="material-symbols-outlined text-[14px]"><?= $pmeta['icon'] ?></span><?= $pmeta['label'] ?>
                 </span>
 
-                <a href="order.php?id=<?= $o['id'] ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full <?= $sb === 'unpaid' ? 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container' : 'bg-surface-container hover:bg-primary/10 text-on-surface' ?> font-label-md font-semibold transition-colors">
+                <a href="order?id=<?= $o['id'] ?>" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full <?= $sb === 'unpaid' ? 'bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container' : 'bg-surface-container hover:bg-primary/10 text-on-surface' ?> font-label-md font-semibold transition-colors">
                     <span class="material-symbols-outlined text-[16px]"><?= $sb === 'unpaid' ? 'payments' : 'receipt_long' ?></span>
                     <span><?= $sb === 'unpaid' ? 'Pay Now' : 'Payment Info' ?></span>
                 </a>
@@ -182,7 +182,7 @@ $ACTIVE = '';
 
 <?php include 'partials/customer_footer.php'; ?>
 
-<script src="assets/cart.js"></script>
+<script src="assets/cart.js?v=3"></script>
 <script>
 (function () {
   const active = Array.from(document.querySelectorAll('.order-card'))

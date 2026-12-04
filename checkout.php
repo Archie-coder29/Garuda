@@ -117,7 +117,7 @@ try {
         'message'        => 'Order placed successfully.',
         'transaction_id' => $trx_id,
         'total'          => (float) $grand_total,
-        'redirect_url'   => 'order.php?id=' . $trx_id,
+        'redirect_url'   => 'order?id=' . $trx_id,
     ]);
 } catch (Exception $e) {
     mysqli_rollback($conn);

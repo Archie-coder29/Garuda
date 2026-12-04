@@ -1,6 +1,7 @@
 <?php
 /* Butuh: $conn, $BASE, $REL_TYPE ('product' | 'article'), $REL_ID */
 require_once __DIR__ . '/../related.php';
+require_once __DIR__ . '/routes.php';
 $rel = rel_get($conn, $REL_TYPE, $REL_ID);
 $sections = [
     'product' => ['Related Products', 'toys'],
@@ -18,7 +19,7 @@ if ($REL_TYPE === 'article') $sections = array_reverse($sections, true);
         <?php foreach ($rel[$t] as $r):
             $isProduct = $t === 'product';
             $name = $isProduct ? $r['nama_produk'] : $r['judul'];
-            $url  = $BASE . ($isProduct ? 'product/detail.php?id=' : 'news.php?id=') . (int) $r['id'];
+            $url  = $BASE . ($isProduct ? product_path($r) : article_path($r));
             $pic  = $BASE . 'Images/' . (!empty($r['gambar']) && $r['gambar'] !== 'default_article.jpg' ? $r['gambar'] : 'logo.jpg');
         ?>
         <a href="<?= htmlspecialchars($url) ?>" class="group flex items-center gap-3 rounded-xl p-1.5 hover:bg-surface-container-low transition-colors">
@@ -34,7 +35,7 @@ if ($REL_TYPE === 'article') $sections = array_reverse($sections, true);
 </div>
 <?php if ($rel['stale']): ?>
 <script>
-fetch(<?= json_encode($BASE . 'related_refresh.php') ?>, {
+fetch(<?= json_encode($BASE . 'related-refresh') ?>, {
   method: 'POST',
   body: new URLSearchParams({ type: <?= json_encode($REL_TYPE) ?>, id: <?= (int) $REL_ID ?> })
 }).then(r => r.json()).then(r => console.log('related:', r.status)).catch(() => {});

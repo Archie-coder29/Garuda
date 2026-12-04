@@ -63,7 +63,7 @@
                             <a href="?tab=edit_product&id=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-primary-container/30 text-on-surface-variant hover:text-primary items-center justify-center transition-all" title="Edit Product">
                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                             </a>
-                            <a href="admin.php?delete_product=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-error-container text-on-surface-variant hover:text-error items-center justify-center transition-all" onclick="return confirm('Delete this product?');" title="Delete Product">
+                            <a href="panel?delete_product=<?= $row['id'] ?>" class="w-9 h-9 inline-flex rounded-full hover:bg-error-container text-on-surface-variant hover:text-error items-center justify-center transition-all" onclick="return confirm('Delete this product?');" title="Delete Product">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </a>
                         </div>

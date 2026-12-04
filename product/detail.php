@@ -1,10 +1,17 @@
 <?php
 session_start();
 require '../koneksi.php';
+require '../partials/routes.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $res = mysqli_query($conn, "SELECT * FROM products WHERE id = '$id'");
 $p = ($res && mysqli_num_rows($res) > 0) ? mysqli_fetch_assoc($res) : null;
+
+if ($p) {
+    redirect_legacy_detail('detail.php', basename(product_path($p)));
+} else {
+    http_response_code(404);
+}
 
 $img = ($p && !empty($p['gambar'])) ? '../Images/' . $p['gambar'] : '../Images/logo.jpg';
 $stok = $p ? (int) $p['stok'] : 0;
@@ -36,7 +43,7 @@ $ACTIVE = 'shop';
     <span class="material-symbols-outlined text-[56px] text-outline">search_off</span>
     <h1 class="font-headline-md text-headline-md text-on-surface font-semibold">Product not found</h1>
     <p class="font-body-md">The product you are looking for is unavailable or has been removed.</p>
-    <a href="../shop.php" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
+    <a href="../shop" class="mt-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors">
         <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Catalog
     </a>
 </div>
@@ -45,9 +52,9 @@ $ACTIVE = 'shop';
 <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-space-lg items-start">
 <div class="flex flex-col gap-space-lg min-w-0">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-    <a class="hover:text-primary transition-colors flex items-center gap-1" href="../home.php"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
+    <a class="hover:text-primary transition-colors flex items-center gap-1" href="../home"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
     <span class="text-outline/60 text-xs">/</span>
-    <a class="hover:text-primary transition-colors" href="../shop.php">Shop</a>
+    <a class="hover:text-primary transition-colors" href="../shop">Shop</a>
     <span class="text-outline/60 text-xs">/</span>
     <span class="text-primary font-semibold line-clamp-1"><?= htmlspecialchars($p['nama_produk']) ?></span>
 </nav>
@@ -178,13 +185,13 @@ function addWithQty() {
   const btn = document.getElementById('detailAddBtn');
   if (!info || btn.disabled) return;
   const qty = parseInt(document.getElementById('qtyInput')?.value, 10) || 1;
-  Cart.add(info.dataset, qty);
+  Cart.add(info.dataset, qty, info);
 }
 function buyNow() {
   const info = document.getElementById('productInfo');
-  if (!info) return;
-  addWithQty();
-  if (Cart.inCart(info.dataset.id)) Cart.open();
+  if (!info || document.getElementById('detailAddBtn').disabled) return;
+  const qty = parseInt(document.getElementById('qtyInput')?.value, 10) || 1;
+  Cart.buyNow(info.dataset, qty, info);
 }
 
 // Sync the detail Add button label with cart state

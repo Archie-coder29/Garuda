@@ -4,7 +4,7 @@ require '../koneksi.php';
 
 // 1. AUTHORIZATION CHECK
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header("Location: ../login");
     exit;
 }
 $user_id = $_SESSION['user_id'];
@@ -25,7 +25,7 @@ if ($chk_alt && mysqli_num_rows($chk_alt) === 0) {
 if (isset($_GET['delete_user'])) {
     $id_hapus = (int)$_GET['delete_user'];
     mysqli_query($conn, "DELETE FROM users WHERE id = '$id_hapus'");
-    header("Location: admin.php?tab=users");
+    header("Location: panel?tab=users");
     exit;
 }
 
@@ -33,7 +33,7 @@ if (isset($_GET['delete_user'])) {
 if (isset($_GET['delete_product'])) {
     $id_produk = (int)$_GET['delete_product'];
     mysqli_query($conn, "DELETE FROM products WHERE id = '$id_produk'");
-    header("Location: admin.php?tab=products");
+    header("Location: panel?tab=products");
     exit;
 }
 
@@ -54,11 +54,11 @@ if (isset($_POST['add_product'])) {
         $file = $_FILES['product_image'];
 
         if ($file['error'] !== UPLOAD_ERR_OK) {
-            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to upload file. Please try again."));
+            header("Location: panel?tab=add_product&upload_error=" . urlencode("Failed to upload file. Please try again."));
             exit;
         }
         if ($file['size'] > 2 * 1024 * 1024) {
-            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Image size exceeds 2 MB."));
+            header("Location: panel?tab=add_product&upload_error=" . urlencode("Image size exceeds 2 MB."));
             exit;
         }
         $allowed = [
@@ -72,7 +72,7 @@ if (isset($_POST['add_product'])) {
         finfo_close($finfo);
 
         if (!isset($allowed[$mime])) {
-            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Unsupported format. Use JPG, PNG, WEBP, or GIF."));
+            header("Location: panel?tab=add_product&upload_error=" . urlencode("Unsupported format. Use JPG, PNG, WEBP, or GIF."));
             exit;
         }
         $upload_dir = __DIR__ . '/../Images/';
@@ -83,7 +83,7 @@ if (isset($_POST['add_product'])) {
         $new_name = 'product_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
 
         if (!move_uploaded_file($file['tmp_name'], $upload_dir . $new_name)) {
-            header("Location: admin.php?tab=add_product&upload_error=" . urlencode("Failed to save file to the server."));
+            header("Location: panel?tab=add_product&upload_error=" . urlencode("Failed to save file to the server."));
             exit;
         }
         $gambar = $new_name;
@@ -91,7 +91,7 @@ if (isset($_POST['add_product'])) {
 
     $gambar_sql = mysqli_real_escape_string($conn, $gambar);
     mysqli_query($conn, "INSERT INTO products (nama_produk, kategori, usia, harga, deskripsi, stok, gambar, alt_gambar) VALUES ('$nama', '$kategori', '$usia', '$harga', '$deskripsi', '$stok', '$gambar_sql', '$alt_sql')");
-    header("Location: admin.php?tab=products");
+    header("Location: panel?tab=products");
     exit;
 }
 
@@ -112,7 +112,7 @@ if (isset($_POST['update_product'])) {
 
     if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['product_image'];
-        $redirect_err = "admin.php?tab=edit_product&id=$id_edit&upload_error=";
+        $redirect_err = "panel?tab=edit_product&id=$id_edit&upload_error=";
 
         if ($file['error'] !== UPLOAD_ERR_OK) {
             header("Location: " . $redirect_err . urlencode("Failed to upload file. Please try again."));
@@ -150,7 +150,7 @@ if (isset($_POST['update_product'])) {
 
     $gambar_sql = mysqli_real_escape_string($conn, $gambar);
     mysqli_query($conn, "UPDATE products SET nama_produk='$nama', kategori='$kategori', usia='$usia', harga='$harga', deskripsi='$deskripsi', stok='$stok', gambar='$gambar_sql', alt_gambar='$alt_sql' WHERE id='$id_edit'");
-    header("Location: admin.php?tab=products");
+    header("Location: panel?tab=products");
     exit;
 }
 
@@ -158,7 +158,7 @@ if (isset($_POST['update_product'])) {
 if (isset($_GET['delete_article'])) {
     $id_artikel = (int)$_GET['delete_article'];
     mysqli_query($conn, "DELETE FROM articles WHERE id = '$id_artikel'");
-    header("Location: admin.php?tab=articles");
+    header("Location: panel?tab=articles");
     exit;
 }
 
@@ -187,7 +187,7 @@ if (isset($_POST['save_article'])) {
     $new_cover = null;
     if (isset($_FILES['article_cover']) && $_FILES['article_cover']['error'] !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['article_cover'];
-        $back = "admin.php?tab=articles" . ($article_id > 0 ? "&edit=$article_id" : "") . "&cover_error=";
+        $back = "panel?tab=articles" . ($article_id > 0 ? "&edit=$article_id" : "") . "&cover_error=";
 
         if ($file['error'] !== UPLOAD_ERR_OK) {
             header("Location: " . $back . urlencode("Upload cover gagal (kode " . $file['error'] . ")."));
@@ -223,7 +223,7 @@ if (isset($_POST['save_article'])) {
         $gambar = $new_cover ?: 'default_article.jpg';
         mysqli_query($conn, "INSERT INTO articles (judul, slug, kategori, penulis, tags, gambar, alt_gambar, konten, status, external_url, tanggal_rilis) VALUES ('$judul', '$slug', '$kategori', '$penulis', '$tags', '$gambar', '$alt_sql', '$konten', '$status', '$external_url', NOW())");
     }
-    header("Location: admin.php?tab=articles");
+    header("Location: panel?tab=articles");
     exit;
 }
 
@@ -309,7 +309,7 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
         </div>
     </div>
     <div class="p-space-lg flex flex-col gap-space-sm">
-        <a class="flex items-center justify-between px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 font-label-md text-label-md" href="../home.php">
+        <a class="flex items-center justify-between px-space-md py-space-sm rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 font-label-md text-label-md" href="../home">
             <span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">storefront</span><span>Visit Store</span></span>
             <span class="material-symbols-outlined text-[16px]">open_in_new</span>
         </a>
@@ -340,7 +340,7 @@ $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'dashboard';
                         <span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">System Admin</span>
                     </div>
                 </div>
-                <a class="flex items-center gap-space-xs px-space-md py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-on-error-container font-label-md text-label-md transition-colors" href="../logout.php">
+                <a class="flex items-center gap-space-xs px-space-md py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-on-error-container font-label-md text-label-md transition-colors" href="../logout">
                     <span class="material-symbols-outlined text-[18px]">logout</span><span>Logout</span>
                 </a>
             </div>

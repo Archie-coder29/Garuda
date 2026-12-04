@@ -1,13 +1,43 @@
 <?php
 session_start();
 require 'koneksi.php';
+require 'partials/article_links.php';
+require 'partials/routes.php';
+require 'partials/article_translation.php';
+$articleLanguage = article_language();
 
 // Published articles, newest first
 $artikel = mysqli_query($conn, "SELECT * FROM articles WHERE LOWER(status) = 'published' ORDER BY tanggal_rilis DESC");
 $articles = [];
 if ($artikel) { while ($a = mysqli_fetch_assoc($artikel)) { $articles[] = $a; } }
 
-$featured = count($articles) > 0 ? $articles[0] : null;
+$translationUnavailable = false;
+foreach (array_chunk($articles, 12, true) as $batch) {
+    $strings = [];
+    $excerptIndexes = [];
+    foreach ($batch as $index => $row) {
+        $excerpt = trim(strip_tags($row['konten']));
+        $articles[$index]['excerpt'] = mb_substr($excerpt, 0, 220) . (mb_strlen($excerpt) > 220 ? '…' : '');
+        $strings[] = $row['judul'];
+        if ($articles[$index]['excerpt'] !== '') {
+            $excerptIndexes[$index] = count($strings);
+            $strings[] = $articles[$index]['excerpt'];
+        }
+    }
+    $translations = !$translationUnavailable ? translate_article_strings($strings, $articleLanguage) : null;
+    if ($translations === null) {
+        $translationUnavailable = true;
+        continue;
+    }
+    $offset = 0;
+    foreach ($batch as $index => $row) {
+        $articles[$index]['judul'] = $translations[$offset++];
+        if (isset($excerptIndexes[$index])) {
+            $articles[$index]['excerpt'] = $translations[$offset++];
+        }
+    }
+}
+$featured = $articles[0] ?? null;
 
 function penulisInitials($nama) {
     $parts = preg_split('/\s+/', trim($nama));
@@ -21,11 +51,13 @@ function readTime($konten) {
 }
 // Where should this article link to? External URL if set, else internal reader.
 function articleLink($a) {
-    if (!empty($a['external_url'])) { return htmlspecialchars($a['external_url']); }
-    return 'news.php?id=' . (int) $a['id'];
+    $url = article_external_url($a['external_url'] ?? '');
+    if ($url !== '') return htmlspecialchars($url);
+    return htmlspecialchars(article_path($a));
 }
 function articleTarget($a) {
-    return !empty($a['external_url']) ? ' target="_blank" rel="noopener"' : '';
+    $url = article_external_url($a['external_url'] ?? '');
+    return $url !== '' ? article_external_attributes($url) : '';
 }
 
 $PAGE_TITLE = 'News & Parenting Tips - Wooden Educational Toys | Toko Mainan Garuda';
@@ -53,17 +85,17 @@ $ACTIVE = 'news';
 
 <section class="flex flex-col gap-space-sm max-w-4xl">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-outline">
-<a class="hover:text-primary transition-colors flex items-center gap-1" href="home.php"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="home"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
 <span class="text-outline-variant font-normal">/</span>
 <span class="text-primary font-semibold">News</span>
 </nav>
 <div class="inline-flex items-center gap-2 pt-2">
 <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Jurnal Tumbuh Kembang &amp; Kriya Kayu</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Child Development &amp; Wooden Toys</span>
 </div>
-<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Edukasi &amp; Jurnal Mainan Garuda</h1>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">The Garuda Toys Journal</h1>
 <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed max-w-3xl">
-Inspirasi pengasuhan ramah anak, panduan stimulasi motorik, dan ulasan mendalam seputar mainan kayu ramah lingkungan hasil kreasi pengrajin terampil Nusantara.
+Find parenting ideas, tips for developing motor skills, and guides to wooden toys made by Indonesian artisans.
 </p>
 <!-- News search -->
 <div class="relative max-w-lg mt-2">
@@ -91,7 +123,7 @@ Inspirasi pengasuhan ramah anak, panduan stimulasi motorik, dan ulasan mendalam 
 <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">verified_user</span><?= htmlspecialchars($featured['penulis']) ?></span>
 </div>
 <a class="group" href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?>><h2 class="font-headline-lg text-headline-lg text-on-surface group-hover:text-primary transition-colors tracking-tight leading-snug"><?= htmlspecialchars($featured['judul']) ?></h2></a>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed"><?= htmlspecialchars(mb_substr(strip_tags($featured['konten']), 0, 220)) ?><?= mb_strlen(strip_tags($featured['konten'])) > 220 ? '…' : '' ?></p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed"><?= htmlspecialchars(mb_substr($featured['excerpt'], 0, 220)) ?><?= mb_strlen($featured['excerpt']) > 220 ? '…' : '' ?></p>
 <div class="pt-2 flex items-center flex-wrap gap-space-md">
 <a class="inline-flex items-center gap-2 bg-primary text-on-primary font-label-lg text-label-lg px-6 py-3 rounded-full hover:bg-primary-container hover:text-on-primary-container transition-all shadow-[0_4px_16px_rgba(122,88,47,0.22)] transform hover:-translate-y-0.5 active:translate-y-0" href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?>>
 <span>Read More</span><span class="material-symbols-outlined text-[18px]"><?= !empty($featured['external_url']) ? 'open_in_new' : 'arrow_forward' ?></span>
@@ -118,7 +150,7 @@ Inspirasi pengasuhan ramah anak, panduan stimulasi motorik, dan ulasan mendalam 
 </a>
 <div class="flex flex-col flex-1">
 <a class="mb-2" href="<?= articleLink($row) ?>"<?= articleTarget($row) ?>><h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug"><?= htmlspecialchars($row['judul']) ?></h3></a>
-<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-6"><?= htmlspecialchars(mb_substr(strip_tags($row['konten']), 0, 160)) ?><?= mb_strlen(strip_tags($row['konten'])) > 160 ? '…' : '' ?></p>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-6"><?= htmlspecialchars(mb_substr($row['excerpt'], 0, 160)) ?><?= mb_strlen($row['excerpt']) > 160 ? '…' : '' ?></p>
 <div class="mt-auto pt-4 border-t border-surface-container-low flex items-center justify-between">
 <div class="flex items-center gap-2.5">
 <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs"><?= htmlspecialchars(penulisInitials($row['penulis'])) ?></div>
@@ -150,7 +182,7 @@ Inspirasi pengasuhan ramah anak, panduan stimulasi motorik, dan ulasan mendalam 
 <?php include 'partials/customer_footer.php'; ?>
 <?php include 'partials/news_translate.php'; ?>
 
-<script src="assets/cart.js"></script>
+<script src="assets/cart.js?v=3"></script>
 <script>
 document.getElementById('newsSearch')?.addEventListener('input', function (e) {
   const q = e.target.value.toLowerCase();
