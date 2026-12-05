@@ -3,6 +3,7 @@
     require_once __DIR__ . '/site.php';
     $img = catalog_image_path($row['gambar'] ?? null);
     $stok = (int) $row['stok'];
+    $productHeading = ($ACTIVE ?? '') === 'home' ? 'h3' : 'h2';
     $alt_txt = $img === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($row['alt_gambar'] ?? '') ?: $row['nama_produk']);
 ?>
 <article class="product-item group relative flex flex-col justify-between bg-surface-container-lowest rounded-2xl p-2.5 md:p-3 shadow-[0_6px_20px_rgba(79,97,111,0.06)] md:shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_40px_rgba(74,92,106,0.08)] transition-all duration-300"
@@ -44,9 +45,9 @@
             </div>
 
             <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block">
-                <h2 class="product-name font-headline-sm md:font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-2 md:line-clamp-1 leading-snug mt-0.5 md:mt-0">
+                <<?= $productHeading ?> class="product-name font-headline-sm md:font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-2 md:line-clamp-1 leading-snug mt-0.5 md:mt-0">
                     <?= htmlspecialchars($row['nama_produk']) ?>
-                </h2>
+                </<?= $productHeading ?>>
             </a>
 
             <!-- Mobile stock status line -->

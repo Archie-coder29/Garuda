@@ -34,7 +34,13 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <meta property="og:site_name" content="Toko Mainan Garuda">
 <meta property="og:title" content="<?= htmlspecialchars($PAGE_TITLE) ?>">
 <meta property="og:description" content="<?= htmlspecialchars($META_DESC) ?>">
+<meta property="og:image" content="<?= htmlspecialchars(site_url('Images/garuda-social-preview.jpg')) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Puzzle and board games on display at a toy shop">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<?= htmlspecialchars(site_url('Images/garuda-social-preview.jpg')) ?>">
+<meta name="twitter:image:alt" content="Puzzle and board games on display at a toy shop">
 <meta name="twitter:title" content="<?= htmlspecialchars($PAGE_TITLE) ?>">
 <meta name="twitter:description" content="<?= htmlspecialchars($META_DESC) ?>">
 <link href="https://fonts.googleapis.com" rel="preconnect">
