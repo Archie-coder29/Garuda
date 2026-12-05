@@ -20,6 +20,6 @@ function redirect_legacy_detail(string $file, string $path): void {
     }
     $query = $_GET;
     unset($query['id'], $query['article']);
-    header('Location: ' . $path . ($query ? '?' . http_build_query($query) : ''), true, 302);
+    header('Location: ' . $path . ($query ? '?' . http_build_query($query) : ''), true, 301);
     exit;
 }

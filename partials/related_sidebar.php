@@ -2,6 +2,7 @@
 /* Butuh: $conn, $BASE, $REL_TYPE ('product' | 'article'), $REL_ID */
 require_once __DIR__ . '/../related.php';
 require_once __DIR__ . '/routes.php';
+require_once __DIR__ . '/site.php';
 $rel = rel_get($conn, $REL_TYPE, $REL_ID);
 $sections = [
     'product' => ['Related Products', 'toys'],
@@ -20,10 +21,10 @@ if ($REL_TYPE === 'article') $sections = array_reverse($sections, true);
             $isProduct = $t === 'product';
             $name = $isProduct ? $r['nama_produk'] : $r['judul'];
             $url  = $BASE . ($isProduct ? product_path($r) : article_path($r));
-            $pic  = $BASE . 'Images/' . (!empty($r['gambar']) && $r['gambar'] !== 'default_article.jpg' ? $r['gambar'] : 'logo.jpg');
+            $pic  = $BASE . catalog_image_path($r['gambar'] ?? null);
         ?>
         <a href="<?= htmlspecialchars($url) ?>" class="group flex items-center gap-3 rounded-xl p-1.5 hover:bg-surface-container-low transition-colors">
-            <img src="<?= htmlspecialchars($pic) ?>" alt="<?= htmlspecialchars($r['alt_gambar'] ?? $name) ?>" loading="lazy" class="w-16 h-16 rounded-xl object-cover bg-surface-container shrink-0" onerror="this.onerror=null;this.src='<?= $BASE ?>Images/logo.jpg'">
+            <img src="<?= htmlspecialchars($pic) ?>" alt="" loading="lazy" class="w-16 h-16 rounded-xl object-cover bg-surface-container shrink-0">
             <span class="flex flex-col min-w-0">
                 <span class="font-body-md text-on-surface font-semibold line-clamp-2 group-hover:text-primary"><?= htmlspecialchars($name) ?></span>
                 <span class="font-label-sm text-label-sm text-primary"><?= $isProduct ? 'Rp ' . number_format($r['harga'], 0, ',', '.') : htmlspecialchars($r['kategori']) ?></span>

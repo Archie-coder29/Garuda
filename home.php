@@ -1,12 +1,22 @@
 <?php
 session_start();
 require 'koneksi.php';
+require 'partials/site.php';
 
 // A few featured products for the homepage
 $featured = mysqli_query($conn, "SELECT * FROM products ORDER BY id DESC LIMIT 4");
 
-$PAGE_TITLE = 'Wooden Educational Toys for Kids | Garuda Toys';
-$META_DESC = 'A little place of wonder. Discover SNI-certified, non-toxic wooden educational and Montessori toys handcrafted by Indonesian artisans for every age.';
+$CANONICAL_PATH = '';
+$STRUCTURED_DATA = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Organization',
+    'name' => 'Garuda Toys',
+    'url' => site_url(),
+    'logo' => site_url('Images/logo.jpg'),
+    'sameAs' => ['https://www.instagram.com/garuda.toys/'],
+];
+$PAGE_TITLE = 'Educational Toys for Kids | Garuda Toys';
+$META_DESC = 'Explore educational toys for kids at Garuda Toys. Browse wooden toys, play sets, and games by age and skill.';
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, Indonesian handcrafted toys, SNI certified toys, eco-friendly toys Indonesia';
 $BASE = '';
 $ACTIVE = 'home';
@@ -34,9 +44,9 @@ $ACTIVE = 'home';
 <section class="hero-bg relative w-full" style="min-height: 72vh;">
   <div class="max-w-7xl mx-auto px-gutter h-full flex items-center" style="min-height:72vh;">
     <div class="max-w-xl py-space-xl">
-      <h1 class="text-white font-headline-xl text-[38px] sm:text-[52px] leading-tight font-semibold tracking-tight">Wooden Educational Toys<br>by Garuda Toys</h1>
-      <p class="text-white/90 font-body-lg mt-4 mb-8 max-w-md">Our goal is to create a safe and welcoming space where kids can play, learn, and grow.</p>
-      <a href="shop" class="inline-flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg font-semibold px-7 py-3 rounded-full hover:bg-[#b3885b] hover:text-white transition-all shadow-lg">Play Today <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
+      <h1 class="text-white font-headline-xl text-[38px] sm:text-[52px] leading-tight font-semibold tracking-tight">Educational Toys<br>by Garuda Toys</h1>
+      <p class="text-white/90 font-body-lg mt-4 mb-8 max-w-md">Find wooden toys, play sets, and games for hands-on play. Browse by age or choose toys that build fine motor, sensory, or thinking skills.</p>
+      <a href="shop" class="inline-flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg font-semibold px-7 py-3 rounded-full hover:bg-[#b3885b] hover:text-white transition-all shadow-lg">Browse toys <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
     </div>
   </div>
 </section>
@@ -45,12 +55,12 @@ $ACTIVE = 'home';
 <section class="bg-surface-container-low py-space-xl">
   <div class="max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-2 gap-space-xl items-center">
     <div class="flex justify-center">
-      <img src="Images/party-games.png" alt="Wooden educational party game toys for children" loading="lazy" class="w-full max-w-md h-[400px] object-cover blob-big shadow-sm">
+      <img src="Images/party-games.png" alt="Wooden party games" loading="lazy" class="w-full max-w-md h-[400px] object-cover blob-big shadow-sm">
     </div>
     <div class="flex flex-col gap-space-md">
       <h2 class="font-headline-xl text-[40px] font-semibold text-on-surface">First Purchase Discount 50%</h2>
       <div class="w-36 border-t-[3px] border-dotted border-outline-variant"></div>
-      <p class="font-body-lg text-on-surface-variant leading-relaxed">Spark your child’s curiosity and reduce screen time with our modern interactive toys. Enjoy an exclusive 50% discount on your first order at Garuda Toys—valid across all educational collections!</p>
+      <p class="font-body-lg text-on-surface-variant leading-relaxed">Get 50% off your first Garuda Toys order. The discount applies to all educational toy collections.</p>
       <a href="shop" class="inline-flex items-center gap-2 w-max bg-secondary text-on-secondary font-label-lg font-semibold px-6 py-2.5 rounded-full hover:bg-[#384652] transition-all">Shop now</a>
     </div>
   </div>
@@ -60,15 +70,15 @@ $ACTIVE = 'home';
 <section class="bg-surface py-space-xl">
   <div class="max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-3 gap-space-xl text-center">
     <a href="about" class="flex flex-col items-center gap-4 group">
-      <img src="Images/our story.png" alt="Our story - Indonesian handcrafted wooden toy makers" loading="lazy" class="w-56 h-44 object-cover blob-1 group-hover:scale-105 transition-transform">
+      <img src="Images/our story.png" alt="" loading="lazy" class="w-56 h-44 object-cover blob-1 group-hover:scale-105 transition-transform">
       <h5 class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">Our story</h5>
     </a>
     <a href="news" class="flex flex-col items-center gap-4 group">
-      <img src="Images/for every family.png" alt="Safe non-toxic wooden toys for every family" loading="lazy" class="w-56 h-44 object-cover blob-2 border-[3px] border-[#6ab0b3] p-1 group-hover:scale-105 transition-transform">
+      <img src="Images/for every family.png" alt="" loading="lazy" class="w-56 h-44 object-cover blob-2 border-[3px] border-[#6ab0b3] p-1 group-hover:scale-105 transition-transform">
       <h5 class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">For every family</h5>
     </a>
     <a href="news" class="flex flex-col items-center gap-4 group">
-      <img src="Images/friendly service.png" alt="Friendly service at Toko Mainan Garuda toy store" loading="lazy" class="w-56 h-44 object-cover blob-3 group-hover:scale-105 transition-transform">
+      <img src="Images/friendly service.png" alt="" loading="lazy" class="w-56 h-44 object-cover blob-3 group-hover:scale-105 transition-transform">
       <h5 class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">Friendly service</h5>
     </a>
   </div>
@@ -79,7 +89,7 @@ $ACTIVE = 'home';
   <div class="max-w-7xl mx-auto px-gutter flex flex-col gap-space-lg">
     <div class="flex items-end justify-between">
       <h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Our finest selection</h2>
-      <a href="shop" class="font-label-lg text-primary font-semibold hover:underline flex items-center gap-1">View all <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
+      <a href="shop" class="font-label-lg text-primary font-semibold hover:underline flex items-center gap-1">View all toys <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-space-md">
       <?php if ($featured && mysqli_num_rows($featured) > 0): ?>

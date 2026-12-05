@@ -15,12 +15,12 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 <header class="fixed top-0 left-0 w-full z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
 <div class="w-full bg-white shadow-sm border-b border-surface-container">
 <div class="max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
-<a href="<?= $BASE ?>home" class="flex items-center gap-2 group">
-<img src="<?= $BASE ?>Images/logo.jpg" alt="Toko Mainan Garuda - wooden educational toys store logo" class="h-8 sm:h-12 w-auto object-contain">
+<a href="<?= $BASE ?>./" class="flex items-center gap-2 group">
+<img src="<?= $BASE ?>Images/logo.jpg" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
 </a>
 <div class="flex items-center gap-2 md:gap-4 lg:gap-8">
 <nav class="flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface">
-<a href="<?= $BASE ?>home" class="<?= navcls($ACTIVE==='home') ?> hover:text-primary transition-colors">Home</a>
+<a href="<?= $BASE ?>./" class="<?= navcls($ACTIVE==='home') ?> hover:text-primary transition-colors">Home</a>
 <a href="<?= $BASE ?>news" class="<?= navcls($ACTIVE==='news') ?> hover:text-primary transition-colors">News</a>
 <a href="<?= $BASE ?>shop" class="<?= navcls($ACTIVE==='shop') ?> hover:text-primary transition-colors">Shop</a>
 <a href="<?= $BASE ?>about" class="<?= navcls($ACTIVE==='about') ?> hover:text-primary transition-colors">About</a>

@@ -26,6 +26,7 @@ $saved_lat = !empty($u['latitude']) ? (float) $u['latitude'] : -6.9932;
 $saved_lng = !empty($u['longitude']) ? (float) $u['longitude'] : 110.4203;
 $has_pin   = !empty($u['latitude']) && !empty($u['longitude']);
 
+$ROBOTS = 'noindex, follow';
 $PAGE_TITLE = 'Payment - Toko Mainan Garuda';
 $BASE = '';
 $ACTIVE = 'shop';

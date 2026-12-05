@@ -3,6 +3,7 @@ session_start();
 require 'koneksi.php';
 require 'partials/article_links.php';
 require 'partials/routes.php';
+require 'partials/site.php';
 require 'partials/article_translation.php';
 $articleLanguage = article_language();
 
@@ -22,32 +23,39 @@ if ($a) {
     http_response_code(404);
 }
 
+$newsletter = null;
+if ($a) {
+    $_SESSION['newsletter_token'] = $_SESSION['newsletter_token'] ?? bin2hex(random_bytes(32));
+    $newsletterToken = $_SESSION['newsletter_token'];
+    $newsletterPath = $BASE . article_path($a);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['newsletter_token'])) {
+        require __DIR__ . '/partials/newsletter.php';
+        $error = newsletter_signup($conn, $_POST, $newsletterToken);
+        $_SESSION['newsletter_result'] = [
+            'success' => $error === '',
+            'text' => $error === '' ? 'Thanks for signing up!' : $error,
+        ];
+        header('Location: ' . $newsletterPath . '#newsletter', true, 303);
+        exit;
+    }
+    $newsletter = $_SESSION['newsletter_result'] ?? null;
+    unset($_SESSION['newsletter_result']);
+}
+
 $externalUrl = article_external_url($a['external_url'] ?? '');
+$shareUrl = $a ? ($externalUrl ?: site_url(article_path($a))) : '';
+if ($a && $externalUrl === '') {
+    $CANONICAL_PATH = article_path($a);
+} else {
+    $ROBOTS = 'noindex, follow';
+}
 $konten_html = '';
 if ($a && $externalUrl === '') {
     $konten_html = prepare_article_body($a['konten'], $a['judul'], $articleLanguage, $translationUnavailable, $BASE);
 }
 
-function resolveArticleImage($row) {
-    if (!$row || empty($row['gambar']) || $row['gambar'] === 'default_article.jpg') {
-        return 'Images/logo.jpg';
-    }
-    return 'Images/' . ltrim($row['gambar'], '/');
-}
-
-function resolveArticleAlt($row) {
-    if (!$row) {
-        return 'Toko Mainan Garuda article';
-    }
-    if (!empty($row['alt_gambar'])) {
-        return trim($row['alt_gambar']);
-    }
-    $kat = !empty($row['kategori']) ? ' - ' . $row['kategori'] : '';
-    return trim($row['judul'] . $kat);
-}
-
-$img = $a ? resolveArticleImage($a) : 'Images/logo.jpg';
-$img_alt = $a ? resolveArticleAlt($a) : 'Toko Mainan Garuda';
+$img = catalog_image_path($a['gambar'] ?? null);
+$img_alt = $img === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($a['alt_gambar'] ?? '') ?: $a['judul']);
 
 function penulisInitials($nama) {
     $parts = preg_split('/\s+/', trim((string) $nama));
@@ -96,7 +104,7 @@ if ($a) {
 <div class="bg-primary-container/10 border-b border-surface-container pt-20">
 <div class="max-w-7xl mx-auto px-gutter py-3 flex flex-wrap items-center justify-between gap-3">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant overflow-x-auto whitespace-nowrap">
-<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="<?= $BASE ?>home"><span class="material-symbols-outlined text-[14px]">home</span><span>Home</span></a>
+<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="<?= $BASE ?>./"><span class="material-symbols-outlined text-[14px]">home</span><span>Home</span></a>
 <span class="text-outline/60 text-[10px]">/</span>
 <a class="hover:text-primary transition-colors" href="<?= $BASE ?>news">News</a>
 <span class="text-outline/60 text-[10px]">/</span>
@@ -159,10 +167,10 @@ if ($a) {
         </div>
         <div class="flex items-center gap-2">
             <span class="text-[11px] font-medium text-outline mr-1 hidden sm:inline">Share:</span>
-            <a href="https://wa.me/?text=<?= urlencode($a['judul'] . ' - ' . articleLink($a, $BASE)) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-[#4E9F3D]/10 text-[#4E9F3D] hover:bg-[#4E9F3D] hover:text-white transition-all flex items-center justify-center" title="Share via WhatsApp">
+            <a href="https://wa.me/?text=<?= urlencode($a['judul'] . ' - ' . $shareUrl) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-[#4E9F3D]/10 text-[#4E9F3D] hover:bg-[#4E9F3D] hover:text-white transition-all flex items-center justify-center" title="Share via WhatsApp">
                 <span class="material-symbols-outlined text-[18px]">chat</span>
             </a>
-            <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode(articleLink($a, $BASE)) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-secondary-container/60 text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all flex items-center justify-center" title="Share on Facebook">
+            <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode($shareUrl) ?>" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-secondary-container/60 text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all flex items-center justify-center" title="Share on Facebook">
                 <span class="material-symbols-outlined text-[18px]">thumb_up</span>
             </a>
             <button type="button" onclick="copyArticleLink()" class="w-9 h-9 rounded-full bg-primary-container/20 text-primary hover:bg-primary hover:text-on-primary transition-all flex items-center justify-center" title="Copy link">
@@ -174,9 +182,9 @@ if ($a) {
     <!-- Hero / Header image -->
     <figure class="mb-8">
         <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-surface-container-low shadow-sm">
-            <img src="<?= htmlspecialchars($BASE . $img) ?>" alt="<?= htmlspecialchars($img_alt) ?>" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='<?= $BASE ?>Images/logo.jpg';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='<?= $BASE ?>Images/logo.png';}">
+            <img src="<?= htmlspecialchars($BASE . $img) ?>" alt="<?= htmlspecialchars($img_alt) ?>" class="w-full h-full object-cover">
         </div>
-        <?php if (!empty($a['alt_gambar'])): ?>
+        <?php if ($img !== 'Images/logo.jpg' && !empty($a['alt_gambar'])): ?>
         <figcaption class="mt-2 text-center font-label-sm text-outline"><?= htmlspecialchars($a['alt_gambar']) ?></figcaption>
         <?php endif; ?>
     </figure>
@@ -259,14 +267,19 @@ if ($a) {
     <?php $REL_TYPE = 'article'; $REL_ID = (int) $a['id']; include 'partials/related_sidebar.php'; ?>
 
     <!-- Newsletter -->
-    <div class="bg-primary-container/15 rounded-2xl p-6 border border-primary-container/30">
+    <div id="newsletter" class="bg-primary-container/15 rounded-2xl p-6 border border-primary-container/30">
         <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
             <span class="material-symbols-outlined text-primary text-[18px]">mail</span>
         </div>
         <h3 class="font-label-lg font-bold text-on-surface mb-1">Garuda Parenting Club</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-4">Get weekly screen-free play guides and a 15% discount on our wooden toy collection.</p>
-        <form class="flex flex-col gap-2.5" onsubmit="event.preventDefault(); this.reset(); alert('Thanks for subscribing!');">
-            <input class="w-full font-body-sm text-body-sm px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Enter your email..." required type="email">
+        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-4">Sign up to hear from Garuda Toys about play guides and store updates.</p>
+        <?php if ($newsletter): ?>
+            <p role="status" class="mb-3 font-body-sm <?= $newsletter['success'] ? 'text-primary' : 'text-error' ?>"><?= htmlspecialchars($newsletter['text']) ?></p>
+        <?php endif; ?>
+        <form class="flex flex-col gap-2.5" method="post" action="<?= htmlspecialchars($newsletterPath) ?>">
+            <input type="hidden" name="newsletter_token" value="<?= htmlspecialchars($newsletterToken) ?>">
+            <label class="sr-only" for="newsletter-email">Email address</label>
+            <input class="w-full font-body-sm text-body-sm px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary-container" id="newsletter-email" name="newsletter_email" autocomplete="email" placeholder="Enter your email..." maxlength="254" required type="email">
             <button class="w-full py-2.5 px-4 bg-primary hover:bg-primary-container hover:text-on-primary-container text-on-primary font-label-sm text-label-sm font-bold rounded-xl transition-all" type="submit">Join Now</button>
         </form>
     </div>
@@ -301,7 +314,8 @@ if ($a) {
 <script src="<?= $BASE ?>assets/cart.js?v=3"></script>
 <script>
 function copyArticleLink() {
-  navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied to clipboard!'));
+  const url = document.querySelector('link[rel=canonical]')?.href || window.location.href;
+  navigator.clipboard.writeText(url).then(() => alert('Link copied to clipboard!'));
 }
 // Auto-build a Table of Contents from h2/h3 headings inside the article body
 document.addEventListener('DOMContentLoaded', function () {

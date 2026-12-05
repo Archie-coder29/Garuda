@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+$ROBOTS = 'noindex, follow';
 $PAGE_TITLE = 'Wishlist - Toko Mainan Garuda';
 $BASE = '';
 $ACTIVE = '';

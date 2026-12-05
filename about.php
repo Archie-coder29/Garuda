@@ -1,5 +1,6 @@
 <?php
 session_start();
+$CANONICAL_PATH = 'about';
 $PAGE_TITLE = 'About Garuda Toys | Wooden Educational Toys';
 $META_DESC = 'Meet Garuda Toys, an Indonesian wooden educational toy store. Contact us on WhatsApp or follow @garuda.toys on Instagram.';
 $BASE = '';

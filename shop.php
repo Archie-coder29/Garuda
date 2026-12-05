@@ -31,8 +31,9 @@ $usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years']
 
 $active_filters_count = ($f_kategori !== '' ? 1 : 0) + ($f_usia !== '' ? 1 : 0);
 
-$PAGE_TITLE = 'Shop Wooden Educational Toys - Toko Mainan Garuda';
-$META_DESC = 'Browse SNI-certified, non-toxic wooden educational and Montessori toys by age range. Handcrafted by Indonesian artisans with food-grade water-based paint.';
+$CANONICAL_PATH = 'shop';
+$PAGE_TITLE = 'Shop Educational Toys - Toko Mainan Garuda';
+$META_DESC = 'Shop educational toys by age or skill. Explore wooden toys, play sets, and games from the Garuda Toys catalog.';
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, age-appropriate toys for children, Indonesian handcrafted toys, SNI certified toys';
 $BASE = '';
 $ACTIVE = 'shop';

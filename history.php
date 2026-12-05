@@ -45,6 +45,7 @@ if ($transaksi) {
     }
 }
 
+$ROBOTS = 'noindex, follow';
 $PAGE_TITLE = 'Order History - Toko Mainan Garuda';
 $BASE = '';
 $ACTIVE = '';
@@ -112,10 +113,10 @@ $ACTIVE = '';
         <?php if (count($o['items']) === 0): ?>
             <p class="font-body-sm text-outline">Item details are not available for this order.</p>
         <?php else: foreach ($o['items'] as $it):
-            $iimg = !empty($it['gambar']) ? 'Images/' . $it['gambar'] : 'Images/logo.jpg';
+            $iimg = catalog_image_path($it['gambar'] ?? null);
         ?>
         <div class="flex items-center gap-space-sm">
-            <img src="<?= htmlspecialchars($iimg) ?>" alt="<?= htmlspecialchars($it['nama_produk']) ?> - wooden educational toy" class="w-12 h-12 rounded-lg object-cover bg-surface-container-low shrink-0" onerror="this.src='Images/logo.jpg'">
+            <img src="<?= htmlspecialchars($iimg) ?>" alt="" class="w-12 h-12 rounded-lg object-cover bg-surface-container-low shrink-0">
             <div class="flex-1 min-w-0">
                 <p class="font-body-md font-semibold text-on-surface line-clamp-1"><?= htmlspecialchars($it['nama_produk']) ?></p>
                 <p class="font-label-sm text-on-surface-variant"><?= (int) $it['qty'] ?> x Rp <?= number_format($it['harga'], 0, ',', '.') ?></p>

@@ -17,16 +17,16 @@ function article_language() {
 }
 
 function translate_article_strings(array $strings, $language) {
-    $key = getenv('GEMINI_API_KEY') ?: (defined('GEMINI_API_KEY') ? GEMINI_API_KEY : '');
-    if (!$key || !function_exists('curl_init')) {
-        return null;
-    }
-
     $input = json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     $cache = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'garuda_translation_' . hash('sha256', 'v1|' . REL_MODEL . '|' . $language . '|' . $input) . '.json';
     $saved = is_file($cache) ? json_decode((string) @file_get_contents($cache), true) : null;
     if (is_array($saved) && count($saved) === count($strings)) {
         return $saved;
+    }
+
+    $key = trim(getenv('GEMINI_API_KEY') ?: (defined('GEMINI_API_KEY') ? GEMINI_API_KEY : ''));
+    if ($key === '' || !function_exists('curl_init')) {
+        return null;
     }
 
     $target = $language === 'id' ? 'Indonesian' : 'English';
@@ -63,6 +63,16 @@ function prepare_article_body($content, &$title, $language, &$translationUnavail
     $document->loadHTML('<!doctype html><html><head><meta charset="utf-8"></head><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $body = $document->getElementsByTagName('body')->item(0);
     $xpath = new DOMXPath($document);
+    foreach ($xpath->query('//body//h1') as $heading) {
+        $section = $document->createElement('h2');
+        foreach ($heading->attributes as $attribute) {
+            $section->setAttribute($attribute->name, $attribute->value);
+        }
+        while ($heading->firstChild) {
+            $section->appendChild($heading->firstChild);
+        }
+        $heading->parentNode->replaceChild($section, $heading);
+    }
     $nodes = $xpath->query('//body//text()[normalize-space() and not(ancestor::style or ancestor::code or ancestor::pre or ancestor::iframe or ancestor::textarea)]');
     $strings = [$title];
     foreach ($nodes as $node) {

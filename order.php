@@ -51,6 +51,7 @@ $qr_img_url   = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin
 
 $deadline_ms = !empty($order['bayar_batas']) ? strtotime($order['bayar_batas']) * 1000 : 0;
 
+$ROBOTS = 'noindex, follow';
 $PAGE_TITLE = 'Payment Details #TRX-' . sprintf('%04d', $trx_id) . ' - Toko Mainan Garuda';
 $BASE = '';
 $ACTIVE = 'shop';
@@ -242,10 +243,10 @@ $ACTIVE = 'shop';
   <div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-[0_6px_20px_rgba(0,0,0,0.04)] flex flex-col gap-space-sm">
     <h3 class="font-headline-sm font-semibold text-on-surface mb-1">Items Ordered (<?= (int)$order['total_item'] ?>)</h3>
     <?php foreach ($items as $it):
-      $iimg = !empty($it['gambar']) ? 'Images/' . $it['gambar'] : 'Images/logo.jpg';
+      $iimg = catalog_image_path($it['gambar'] ?? null);
     ?>
     <div class="flex items-center gap-space-sm py-1.5">
-      <img src="<?= htmlspecialchars($iimg) ?>" class="w-12 h-12 rounded-lg object-cover bg-surface-container-low shrink-0" onerror="this.src='Images/logo.jpg'">
+      <img src="<?= htmlspecialchars($iimg) ?>" alt="" class="w-12 h-12 rounded-lg object-cover bg-surface-container-low shrink-0">
       <div class="flex-1 min-w-0">
         <p class="font-body-md font-semibold text-on-surface line-clamp-1"><?= htmlspecialchars($it['nama_produk']) ?></p>
         <p class="font-label-sm text-on-surface-variant"><?= (int)$it['qty'] ?> x Rp <?= number_format($it['harga'], 0, ',', '.') ?></p>

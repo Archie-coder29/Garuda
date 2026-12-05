@@ -1,21 +1,35 @@
 RewriteEngine On
 
+# Upgrade requests for the public domain while allowing HTTP on localhost.
+RewriteCond %{HTTP_HOST} ^garuda-toys\.free\.nf(?::80)?$ [NC]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteCond %{HTTP:CF-Visitor} !\{"scheme":"https"\}
+RewriteRule ^ https://garuda-toys.free.nf%{REQUEST_URI} [R=308,L]
+
 # Redirect older page bookmarks. POST handlers also remain reachable at their old URLs.
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)(?:home|shop|about|login|logout|history|payment|order)\.php[?\s]
-RewriteRule ^(home|shop|about|login|logout|history|payment|order)\.php$ %1$1 [R=302,L]
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)(?:home(?:\.php)?|index\.php)[?\s]
+RewriteRule ^(?:home(?:\.php)?|index\.php)$ %1 [R=301,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)(?:shop|about)\.php[?\s]
+RewriteRule ^(shop|about)\.php$ %1$1 [R=301,L]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)(?:login|logout|history|payment|order)\.php[?\s]
+RewriteRule ^(login|logout|history|payment|order)\.php$ %1$1 [R=302,L]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
 RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)favorites\.php[?\s]
-RewriteRule ^favorites\.php$ %1wishlist [R=302,L]
+RewriteRule ^favorites\.php$ %1wishlist [R=301,L]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
 RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)articles\.php[?\s]
-RewriteRule ^articles\.php$ %1news [R=302,L]
+RewriteRule ^articles\.php$ %1news [R=301,L]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
 RewriteCond %{THE_REQUEST} \s(/[^\s?]*\/|/)admin/admin\.php[?\s]
 RewriteRule ^admin/admin\.php$ %1admin/panel [R=302,L]
 
 RewriteRule ^(home|shop|about|login|logout|history|payment|order|checkout)$ $1.php [L]
 RewriteRule ^wishlist$ favorites.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^news$ articles.php [L]
 RewriteRule ^news/([a-zA-Z0-9-]+)$ news.php?article=$1 [QSA,L]
 RewriteRule ^product/([0-9]+)(?:-[a-z0-9-]+)?$ product/detail.php?id=$1 [QSA,L]

@@ -144,7 +144,7 @@ if (isset($_GET['edit'])) {
         <div class="flex flex-col gap-1.5">
             <label class="font-label-md font-semibold">Konten Artikel <span class="text-outline font-normal">(required for internal articles)</span></label>
             <textarea id="articleEditor" name="konten" class="w-full p-4 rounded-lg bg-surface-container-low focus:ring-2 focus:ring-primary-container focus:outline-none" rows="12" placeholder="Tulis isi artikel di sini..."><?= htmlspecialchars($edit_data['konten']) ?></textarea>
-            <span class="font-body-sm text-outline">Use the toolbar to format text, paste with formatting, insert images/videos/files (each image supports Alt Text), and add links (they become clickable automatically).</span>
+            <span class="font-body-sm text-outline">Use Heading 2 for sections and Heading 3 for subsections. These headings appear in the article table of contents. Add a short description in Alt Text for each informative image.</span>
         </div>
 
         <div class="flex justify-end gap-space-sm pt-space-sm">

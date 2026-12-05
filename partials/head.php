@@ -1,10 +1,15 @@
 <?php
+require_once __DIR__ . '/site.php';
+
 /**
  * Shared <head> assets (fonts + Tailwind config + SEO meta).
  * Define before include (all optional):
  *   $PAGE_TITLE   - page title
  *   $META_DESC    - meta description (<=160 chars)
- *   $META_KEYWORDS- comma-separated keywords
+ *   $META_KEYWORDS - comma-separated keywords
+ *   $CANONICAL_PATH - public route, or an empty string for the homepage
+ *   $ROBOTS - indexing directive
+ *   $STRUCTURED_DATA - optional Schema.org data
  */
 $PAGE_TITLE    = isset($PAGE_TITLE) ? $PAGE_TITLE : 'Toko Mainan Garuda - Wooden Educational Toys';
 $META_DESC     = isset($META_DESC) ? $META_DESC : 'Shop SNI-certified, non-toxic wooden educational and Montessori toys handcrafted by Indonesian artisans. Safe, natural toys for every age.';
@@ -16,7 +21,14 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <meta name="description" content="<?= htmlspecialchars($META_DESC) ?>">
 <meta name="keywords" content="<?= htmlspecialchars($META_KEYWORDS) ?>">
 <meta name="author" content="Toko Mainan Garuda">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="<?= htmlspecialchars($ROBOTS ?? 'index, follow') ?>">
+<?php if (isset($CANONICAL_PATH)): ?>
+<link rel="canonical" href="<?= htmlspecialchars(site_url($CANONICAL_PATH)) ?>">
+<meta property="og:url" content="<?= htmlspecialchars(site_url($CANONICAL_PATH)) ?>">
+<?php endif; ?>
+<?php if (isset($STRUCTURED_DATA)): ?>
+<script type="application/ld+json"><?= json_encode($STRUCTURED_DATA, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
+<?php endif; ?>
 <!-- Open Graph (social backlinks / sharing) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Toko Mainan Garuda">

@@ -1,10 +1,9 @@
 <?php
     require_once __DIR__ . '/routes.php';
-    $img = !empty($row['gambar']) ? 'Images/' . $row['gambar'] : 'Images/logo.jpg';
+    require_once __DIR__ . '/site.php';
+    $img = catalog_image_path($row['gambar'] ?? null);
     $stok = (int) $row['stok'];
-    $alt_txt = !empty($row['alt_gambar'])
-        ? $row['alt_gambar']
-        : $row['nama_produk'] . ' - ' . $row['kategori'] . ' wooden educational toy' . (!empty($row['usia']) ? ' for ages ' . $row['usia'] : '');
+    $alt_txt = $img === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($row['alt_gambar'] ?? '') ?: $row['nama_produk']);
 ?>
 <article class="product-item group relative flex flex-col justify-between bg-surface-container-lowest rounded-2xl p-2.5 md:p-3 shadow-[0_6px_20px_rgba(79,97,111,0.06)] md:shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_40px_rgba(74,92,106,0.08)] transition-all duration-300"
     data-id="<?= $row['id'] ?>"
@@ -14,8 +13,8 @@
     data-img="<?= htmlspecialchars($img, ENT_QUOTES) ?>">
     <div>
         <div class="relative w-full aspect-square rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center">
-            <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block w-full h-full" aria-label="View details <?= htmlspecialchars($row['nama_produk'], ENT_QUOTES) ?>">
-                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($alt_txt) ?>" loading="lazy" onerror="this.src='Images/logo.jpg'">
+            <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block w-full h-full" aria-label="<?= htmlspecialchars($row['nama_produk'], ENT_QUOTES) ?>">
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($alt_txt) ?>" loading="lazy">
             </a>
             <div class="absolute top-1.5 left-1.5 md:top-2.5 md:left-2.5 flex flex-col gap-1 items-start">
                 <?php if ($stok > 0): ?>

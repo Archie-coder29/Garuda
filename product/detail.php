@@ -2,6 +2,7 @@
 session_start();
 require '../koneksi.php';
 require '../partials/routes.php';
+require '../partials/site.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $res = mysqli_query($conn, "SELECT * FROM products WHERE id = '$id'");
@@ -13,14 +14,36 @@ if ($p) {
     http_response_code(404);
 }
 
-$img = ($p && !empty($p['gambar'])) ? '../Images/' . $p['gambar'] : '../Images/logo.jpg';
+$imagePath = catalog_image_path($p['gambar'] ?? null);
+$img = '../' . $imagePath;
+$imgAlt = $imagePath === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($p['alt_gambar'] ?? '') ?: $p['nama_produk']);
 $stok = $p ? (int) $p['stok'] : 0;
 
-$PAGE_TITLE = ($p ? $p['nama_produk'] . ' - Wooden Educational Toy' : 'Product not found') . ' - Toko Mainan Garuda';
+$PAGE_TITLE = ($p ? $p['nama_produk'] : 'Product not found') . ' - Toko Mainan Garuda';
 if ($p) {
-    $desc_src = !empty($p['deskripsi']) ? $p['deskripsi'] : ($p['nama_produk'] . ', a ' . $p['kategori'] . ' wooden educational toy');
+    $CANONICAL_PATH = product_path($p);
+    $desc_src = !empty($p['deskripsi']) ? $p['deskripsi'] : ($p['nama_produk'] . ' from Garuda Toys.');
+    $STRUCTURED_DATA = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $p['nama_produk'],
+        'description' => trim(strip_tags($desc_src)),
+        'sku' => (string) $p['id'],
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => site_url($CANONICAL_PATH),
+            'priceCurrency' => 'IDR',
+            'price' => (int) $p['harga'],
+            'availability' => $stok > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        ],
+    ];
+    if ($imagePath !== 'Images/logo.jpg') {
+        $STRUCTURED_DATA['image'] = site_url($imagePath);
+    }
     $META_DESC = mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($desc_src))), 0, 155);
-    $META_KEYWORDS = strtolower($p['nama_produk']) . ', ' . strtolower($p['kategori']) . ' toys, wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, Indonesian handcrafted toys';
+    $META_KEYWORDS = strtolower($p['nama_produk']) . ', ' . strtolower($p['kategori']) . ' toys, educational toys';
+} else {
+    $ROBOTS = 'noindex, follow';
 }
 $BASE = '../';
 $ACTIVE = 'shop';
@@ -52,7 +75,7 @@ $ACTIVE = 'shop';
 <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-space-lg items-start">
 <div class="flex flex-col gap-space-lg min-w-0">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
-    <a class="hover:text-primary transition-colors flex items-center gap-1" href="../home"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
+    <a class="hover:text-primary transition-colors flex items-center gap-1" href="../"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
     <span class="text-outline/60 text-xs">/</span>
     <a class="hover:text-primary transition-colors" href="../shop">Shop</a>
     <span class="text-outline/60 text-xs">/</span>
@@ -61,7 +84,7 @@ $ACTIVE = 'shop';
 
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-space-xl items-start">
     <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-surface-container-low shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
-        <img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($p['nama_produk']) ?> - <?= htmlspecialchars($p['kategori']) ?> non-toxic wooden educational toy<?= !empty($p['usia']) ? ' for ages ' . htmlspecialchars($p['usia']) : '' ?>" class="w-full h-full object-cover" onerror="this.src='../Images/logo.jpg'">
+        <img src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($imgAlt) ?>" class="w-full h-full object-cover">
         <div class="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
             <?php if ($stok > 0): ?>
             <span class="bg-[#4E9F3D] text-white px-3 py-1 rounded-full font-label-sm text-[11px] font-bold shadow-sm">In Stock</span>

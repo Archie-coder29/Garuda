@@ -3,6 +3,7 @@ session_start();
 require 'koneksi.php';
 require 'partials/article_links.php';
 require 'partials/routes.php';
+require 'partials/site.php';
 require 'partials/article_translation.php';
 $articleLanguage = article_language();
 
@@ -60,6 +61,7 @@ function articleTarget($a) {
     return $url !== '' ? article_external_attributes($url) : '';
 }
 
+$CANONICAL_PATH = 'news';
 $PAGE_TITLE = 'News & Parenting Tips - Wooden Educational Toys | Toko Mainan Garuda';
 $META_DESC = 'Parenting tips, Montessori guides, and reviews of non-toxic wooden educational toys for every age. Insights from Indonesian toy artisans.';
 $META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how to choose safe toys for babies, age-appropriate toys for children, wooden educational toys, parenting tips';
@@ -108,7 +110,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <section class="relative bg-surface-container-lowest rounded-lg p-space-md md:p-space-lg lg:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.04)]">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-10 items-center">
 <a href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?> class="lg:col-span-7 relative group overflow-hidden rounded-lg aspect-[16/10] bg-surface-container-high shadow-[0_8px_24px_rgba(0,0,0,0.06)] block">
-<img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="<?= htmlspecialchars(!empty($featured['gambar']) ? 'Images/' . $featured['gambar'] : 'Images/logo.jpg') ?>" alt="<?= htmlspecialchars($featured['judul']) ?> - <?= htmlspecialchars($featured['kategori']) ?> article on wooden educational toys" onerror="this.src='Images/logo.jpg'">
+<img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="<?= htmlspecialchars(catalog_image_path($featured['gambar'] ?? null)) ?>" alt="">
 <div class="absolute inset-0 bg-gradient-to-t from-on-surface/40 via-transparent to-transparent"></div>
 <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2">
 <span class="bg-surface/95 backdrop-blur-md text-primary font-label-sm text-label-sm px-3.5 py-1.5 rounded-full shadow-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">eco</span><?= htmlspecialchars($featured['kategori']) ?></span>
@@ -138,11 +140,11 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg" id="articlesGrid">
 <?php if (count($grid) > 0): ?>
 <?php foreach ($grid as $row):
-    $aimg = !empty($row['gambar']) ? 'Images/' . $row['gambar'] : 'Images/logo.jpg';
+    $aimg = catalog_image_path($row['gambar'] ?? null);
 ?>
 <article class="news-item flex flex-col bg-surface-container-lowest rounded-lg p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgba(122,88,47,0.08)] transition-all duration-300 group" data-title="<?= htmlspecialchars(strtolower($row['judul']), ENT_QUOTES) ?>">
 <a href="<?= articleLink($row) ?>"<?= articleTarget($row) ?> class="relative w-full aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-high mb-4 block">
-<img class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src="<?= htmlspecialchars($aimg) ?>" alt="<?= htmlspecialchars($row['judul']) ?> - <?= htmlspecialchars($row['kategori']) ?> parenting and toy article" loading="lazy" onerror="this.src='Images/logo.jpg'">
+<img class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src="<?= htmlspecialchars($aimg) ?>" alt="" loading="lazy">
 <div class="absolute top-3 left-3 flex items-center gap-1.5">
 <span class="bg-surface/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-3 py-1 rounded-full shadow-sm"><?= htmlspecialchars($row['kategori']) ?></span>
 <?php if (!empty($row['external_url'])): ?><span class="bg-primary/90 text-on-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">open_in_new</span></span><?php endif; ?>
