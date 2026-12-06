@@ -134,7 +134,8 @@ $collections = [
       <a href="shop" class="home-slide-link">Shop the collection <span aria-hidden="true">&rarr;</span></a>
     </div>
     <div class="home-promo-photo">
-      <img src="Images/home-party-games.webp" width="900" height="530" alt="Child choosing a toy with an adult" loading="lazy" decoding="async">
+      <img src="Images/home-promo-first-purchase.webp" width="1040" height="580" alt="Parent and child browsing wooden toys" loading="lazy" decoding="async">
+      <span class="home-promo-ribbon" aria-hidden="true">50% OFF</span>
       <div class="home-holiday-garland home-holiday-garland-compact" aria-hidden="true">
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
@@ -182,17 +183,17 @@ $collections = [
 <section class="home-brand-section bg-surface py-space-xl" aria-label="About Garuda Toys">
   <div class="home-brand-list max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-3 gap-space-xl text-center">
     <div class="flex flex-col items-center gap-4" data-home-reveal>
-      <img src="Images/home-our-story.webp" width="448" height="247" alt="Painted wooden block" loading="lazy" decoding="async" class="home-brand-photo">
+      <img src="Images/home-brand-story.webp" width="640" height="477" alt="Parent and child building a wooden tower" loading="lazy" decoding="async" class="home-brand-photo">
       <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold border-b-[3px] border-dotted border-outline-variant pb-2"><a href="about" class="hover:text-primary">Our Story</a></h2>
       <p class="max-w-md text-on-surface-variant leading-relaxed">We started Garuda Toys to help busy parents find ways to keep children engaged away from screens. We brought together a curated selection of educational toys and practical play ideas to make it easier for Indonesian families to choose toys and enjoy playing together.</p>
     </div>
     <div class="flex flex-col items-center gap-4" data-home-reveal>
-      <img src="Images/home-for-every-family.webp" width="448" height="306" alt="Board games" loading="lazy" decoding="async" class="home-brand-photo">
+      <img src="Images/home-brand-vision.webp" width="640" height="477" alt="Wooden train and building blocks" loading="lazy" decoding="async" class="home-brand-photo">
       <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold border-b-[3px] border-dotted border-outline-variant pb-2">Our Vision</h2>
       <p class="max-w-md text-on-surface-variant leading-relaxed">We aim to become Indonesia’s most trusted source for parenting guidance and educational toys, helping families make safe, hands-on, screen-free play a part of everyday life in the early years.</p>
     </div>
     <div class="flex flex-col items-center gap-4" data-home-reveal>
-      <img src="Images/home-friendly-service.webp" width="448" height="280" alt="Plush rabbit" loading="lazy" decoding="async" class="home-brand-photo">
+      <img src="Images/home-banner-playing-together.webp" width="1376" height="768" alt="Parent and child playing with a puzzle" loading="lazy" decoding="async" class="home-brand-photo">
       <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold border-b-[3px] border-dotted border-outline-variant pb-2">Our Mission</h2>
       <p class="max-w-md text-on-surface-variant leading-relaxed">We help parents choose toys with confidence. We share practical parenting guides and curate toys by age and skill, so families can find activities that fit their child’s stage of development.</p>
     </div>
