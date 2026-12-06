@@ -10,6 +10,7 @@ require_once __DIR__ . '/site.php';
  *   $CANONICAL_PATH - public route, or an empty string for the homepage
  *   $ROBOTS - indexing directive
  *   $STRUCTURED_DATA - optional Schema.org data
+ *   $USE_HOME_STYLES - load the compiled homepage stylesheet
  */
 $PAGE_TITLE    = isset($PAGE_TITLE) ? $PAGE_TITLE : 'Toko Mainan Garuda - Wooden Educational Toys';
 $META_DESC     = isset($META_DESC) ? $META_DESC : 'Shop SNI-certified, non-toxic wooden educational and Montessori toys handcrafted by Indonesian artisans. Safe, natural toys for every age.';
@@ -43,10 +44,17 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <meta name="twitter:image:alt" content="Puzzle and board games on display at a toy shop">
 <meta name="twitter:title" content="<?= htmlspecialchars($PAGE_TITLE) ?>">
 <meta name="twitter:description" content="<?= htmlspecialchars($META_DESC) ?>">
+<?php if (!empty($USE_HOME_STYLES)): ?>
+<link rel="stylesheet" href="assets/home.css?v=<?= filemtime(__DIR__ . '/../assets/home.css') ?>">
+<?php endif; ?>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<?php if (!empty($USE_HOME_STYLES)): ?>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=add,arrow_forward,close,delete,favorite,history,mail,remove,remove_shopping_cart,shopping_cart,shopping_cart_checkout,toys,verified" rel="stylesheet">
+<?php else: ?>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<?php endif; ?>
 <style>
 @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
 ::-webkit-scrollbar{display:none;}
@@ -67,5 +75,7 @@ button:not(:disabled){box-shadow:0 1px 3px rgba(0,0,0,.06);}
 select, input[type="text"], input[type="email"], input[type="number"], input[type="url"], input[type="password"]{box-shadow:0 1px 2px rgba(0,0,0,.04) inset;}
 footer{box-shadow:0 -2px 12px rgba(0,0,0,.04);}
 </style>
+<?php if (empty($USE_HOME_STYLES)): ?>
 <script src="https://cdn.tailwindcss.com"></script>
 <script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container":"#f0eded","error":"#ba1a1a","surface":"#fbf9f8","on-surface":"#1b1c1c","surface-container-highest":"#e4e2e1","on-surface-variant":"#4f453b","on-tertiary-fixed-variant":"#464745","inverse-surface":"#303030","primary":"#7a582f","on-primary":"#ffffff","surface-container-low":"#f6f3f2","background":"#fbf9f8","tertiary-fixed-dim":"#c7c6c4","tertiary":"#5e5f5d","outline":"#81756a","on-background":"#1b1c1c","tertiary-fixed":"#e3e2e0","secondary-fixed-dim":"#b6c9d9","on-error":"#ffffff","error-container":"#ffdad6","on-secondary-fixed":"#0a1d29","on-tertiary-container":"#373937","surface-variant":"#e4e2e1","on-secondary":"#ffffff","primary-fixed":"#ffddba","surface-container-high":"#eae8e7","surface-dim":"#dcd9d9","secondary-container":"#cfe2f3","tertiary-container":"#a2a29f","outline-variant":"#d3c4b7","surface-bright":"#fbf9f8","inverse-on-surface":"#f3f0f0","surface-container-lowest":"#ffffff","on-tertiary-fixed":"#1a1c1a","inverse-primary":"#ecbe8e","surface-tint":"#7a582f","primary-fixed-dim":"#ecbe8e","on-secondary-container":"#536573","on-tertiary":"#ffffff","on-primary-container":"#4f320d","on-primary-fixed-variant":"#5f401a","on-error-container":"#93000a","primary-container":"#c49a6c","secondary-fixed":"#d2e5f6","on-primary-fixed":"#2b1700","on-secondary-fixed-variant":"#374956","secondary":"#4f616f"},borderRadius:{DEFAULT:"1rem",lg:"2rem",xl:"3rem",full:"9999px"},spacing:{gutter:"1.5rem","margin-mobile":"1rem","space-md":"1rem","space-xl":"2.5rem","space-lg":"1.5rem",margin:"2rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter-mobile":"1rem"},fontFamily:{"headline-xl-mobile":["Outfit"],"headline-lg":["Outfit"],"body-sm":["Outfit"],"label-lg":["Outfit"],"headline-sm":["Outfit"],"headline-xl":["Outfit"],"label-sm":["Outfit"],"headline-lg-mobile":["Outfit"],"body-lg":["Outfit"],"headline-md":["Outfit"],"label-md":["Outfit"],"body-md":["Outfit"]},fontSize:{"headline-xl-mobile":["30px",{lineHeight:"38px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-lg":["30px",{lineHeight:"38px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0.01em",fontWeight:"400"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"headline-sm":["18px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"500"}],"headline-xl":["40px",{lineHeight:"48px",letterSpacing:"-0.02em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",letterSpacing:"0em",fontWeight:"400"}],"headline-md":["22px",{lineHeight:"30px",letterSpacing:"-0.01em",fontWeight:"500"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"500"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"0.005em",fontWeight:"400"}]}}}};</script>
+<?php endif; ?>

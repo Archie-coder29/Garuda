@@ -16,7 +16,7 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 <div class="w-full bg-white shadow-sm border-b border-surface-container">
 <div class="max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
 <a href="<?= $BASE ?>./" class="flex items-center gap-2 group">
-<img src="<?= $BASE ?>Images/logo.jpg" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
+<img src="<?= $BASE ?>Images/header-logo.webp" width="216" height="142" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
 </a>
 <div class="flex items-center gap-2 md:gap-4 lg:gap-8">
 <nav class="flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface">

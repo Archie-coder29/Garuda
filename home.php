@@ -20,6 +20,7 @@ $META_DESC = 'Shop educational toys for kids at Garuda Toys. Browse wooden toys,
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, Indonesian handcrafted toys, SNI certified toys, eco-friendly toys Indonesia';
 $BASE = '';
 $ACTIVE = 'home';
+$USE_HOME_STYLES = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -28,12 +29,10 @@ $ACTIVE = 'home';
 <link rel="preload" as="image" href="Images/home-hero-mobile.webp" media="(width < 768px)" fetchpriority="high">
 <link rel="preload" as="image" href="Images/home-hero.webp" media="(width >= 768px)" fetchpriority="high">
 <style>
-  .hero-bg {
-    background: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.4)), url('Images/home-hero-mobile.webp') center/cover no-repeat;
-  }
-  @media (width >= 768px) {
-    .hero-bg { background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.4)), url('Images/home-hero.webp'); }
-  }
+  .home-hero { min-height: 72vh; background-color: #4f453b; }
+  .home-hero-image, .home-hero-image::after { position: absolute; inset: 0; }
+  .home-hero-image::after { content: ''; background: rgba(0, 0, 0, .4); }
+  .home-hero-image img { width: 100%; height: 100%; object-fit: cover; }
   .blob-1 { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
   .blob-2 { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
   .blob-3 { border-radius: 50% 50% 20% 80% / 25% 80% 20% 75%; }
@@ -48,10 +47,14 @@ $ACTIVE = 'home';
 <main class="w-full bg-background min-h-screen pt-20">
 
 <!-- HERO -->
-<section class="hero-bg relative w-full" style="min-height: 72vh;">
-  <div class="max-w-7xl mx-auto px-gutter h-full flex items-center" style="min-height:72vh;">
+<section class="home-hero relative w-full">
+  <picture class="home-hero-image">
+    <source media="(width >= 768px)" srcset="Images/home-hero.webp" width="1600" height="704">
+    <img src="Images/home-hero-mobile.webp" width="900" height="396" alt="" fetchpriority="high">
+  </picture>
+  <div class="relative max-w-7xl mx-auto px-gutter h-full flex items-center" style="min-height:72vh;">
     <div class="max-w-xl py-space-xl">
-      <h1 class="text-white font-headline-xl text-[38px] sm:text-[52px] leading-tight font-semibold tracking-tight">Educational Toys<br>by Garuda Toys</h1>
+      <h1 class="text-white font-headline-xl text-[38px] sm:text-[52px] leading-tight font-semibold tracking-tight">Educational Toys<br> by Garuda Toys</h1>
       <p class="text-white/90 font-body-lg mt-4 mb-8 max-w-md">Find wooden toys, play sets, and games for hands-on play. Browse by age or choose toys that build fine motor, sensory, or thinking skills.</p>
       <a href="shop" class="inline-flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg font-semibold px-7 py-3 rounded-full hover:bg-[#b3885b] hover:text-white transition-all shadow-lg">Browse toys <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
     </div>
@@ -137,7 +140,7 @@ $ACTIVE = 'home';
   <div class="absolute bottom-[15%] left-[22%] w-8 h-8 rounded-full bg-primary-container"></div>
   <div class="absolute top-[15%] right-[10%] w-12 h-12 bg-primary-container rotate-45"></div>
   <div class="max-w-7xl mx-auto px-gutter relative z-10 text-center flex flex-col items-center gap-4">
-    <h2 class="font-headline-xl text-[44px] font-semibold text-on-surface leading-tight">2,000 families<br>found the perfect toy at our store.</h2>
+    <h2 class="font-headline-xl text-[44px] font-semibold text-on-surface leading-tight">2,000 families<br> found the perfect toy at our store.</h2>
     <p class="font-body-lg text-on-surface-variant">Find the perfect toy and shop with confidence every day</p>
     <a href="shop" class="inline-flex items-center gap-2 bg-primary-container text-on-primary-container font-label-lg font-semibold px-8 py-3 rounded-xl hover:bg-[#b3885b] hover:text-white transition-all">Shop Now</a>
   </div>
