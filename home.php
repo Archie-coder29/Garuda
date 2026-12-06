@@ -69,7 +69,7 @@ $collections = [
 <?php include 'partials/head.php'; ?>
 <link rel="stylesheet" href="assets/home-motion.css?v=<?= filemtime(__DIR__ . '/assets/home-motion.css') ?>">
 </head>
-<body class="bg-background font-body-md text-body-md text-on-surface antialiased">
+<body class="home-page bg-background font-body-md text-body-md text-on-surface antialiased">
 <script>window.BASE = ''; window.IS_LOGGED_IN = <?= isset($_SESSION['user_id']) ? 'true' : 'false' ?>;</script>
 
 <?php include 'partials/customer_header.php'; ?>
@@ -115,7 +115,7 @@ $collections = [
 </section>
 
 <section id="favorite-collections" class="home-store-section" aria-labelledby="collections-title">
-  <h2 id="collections-title" class="home-store-title" data-home-reveal>Favorite Collections</h2>
+  <h2 id="collections-title" class="home-store-title home-holiday-heading" data-home-reveal>Favorite Collections</h2>
   <div class="home-collection-grid">
     <?php foreach ($collections as [$label, $file, $width, $height, $alt]): ?>
       <a class="home-collection-card" href="shop?<?= htmlspecialchars(http_build_query(['kategori' => $label])) ?>" data-home-reveal>
@@ -149,7 +149,7 @@ $collections = [
     <h2 id="featured-toys-title" class="font-headline-lg text-headline-lg text-on-surface font-semibold">Our Finest Selection</h2>
     <a href="shop" class="font-label-lg text-primary font-semibold hover:underline flex items-center gap-1">View all toys <span aria-hidden="true">&rarr;</span></a>
   </div>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-space-md">
+  <div class="home-product-grid grid grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-space-md">
     <?php if ($featured && mysqli_num_rows($featured) > 0): ?>
       <?php $idx = 0; while ($row = mysqli_fetch_assoc($featured)): ?>
         <?php include 'partials/product_card.php'; $idx++; ?>
@@ -180,7 +180,7 @@ $collections = [
 
 <!-- OUR STORY, VISION, AND MISSION -->
 <section class="home-brand-section bg-surface py-space-xl" aria-label="About Garuda Toys">
-  <div class="max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-3 gap-space-xl text-center">
+  <div class="home-brand-list max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-3 gap-space-xl text-center">
     <div class="flex flex-col items-center gap-4" data-home-reveal>
       <img src="Images/home-our-story.webp" width="448" height="247" alt="Painted wooden block" loading="lazy" decoding="async" class="home-brand-photo">
       <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold border-b-[3px] border-dotted border-outline-variant pb-2"><a href="about" class="hover:text-primary">Our Story</a></h2>
@@ -201,7 +201,7 @@ $collections = [
 
 <section class="bg-surface-container-low py-space-xl" aria-labelledby="toy-shopping-guide"<?= $faqRecommendations['refresh'] ? ' data-faq-refresh' : '' ?>>
   <div class="home-faq-content">
-    <h2 id="toy-shopping-guide" class="font-headline-lg text-headline-lg font-semibold" data-home-reveal>Frequently Asked Questions</h2>
+    <h2 id="toy-shopping-guide" class="home-faq-heading font-headline-lg text-headline-lg font-semibold" data-home-reveal>Frequently Asked Questions</h2>
     <p class="home-faq-intro" data-home-reveal>Use these answers to narrow down your options before you shop. Start with the child's interests and age, then compare how each toy can be used during play. If you're choosing between two options, think about where the child will play, whether they will play with someone else, and which activities they already enjoy.</p>
     <div class="home-faq-grid">
       <?php foreach ($homeFaq as $faqKey => $faq): ?>
@@ -218,7 +218,11 @@ $collections = [
   </div>
 </section>
 
-<section class="relative bg-surface py-space-xl overflow-hidden" aria-labelledby="home-company-title" data-home-reveal>
+<section class="home-company-section relative bg-surface py-space-xl overflow-hidden" aria-labelledby="home-company-title" data-home-reveal>
+  <div class="home-holiday-garland home-holiday-garland-compact home-company-holiday" aria-hidden="true">
+    <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
+    <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
+  </div>
   <div aria-hidden="true" class="absolute top-[20%] left-[15%] w-0 h-0 border-l-[40px] border-r-[40px] border-b-[70px] border-l-transparent border-r-transparent border-b-primary-container rotate-[30deg] opacity-80"></div>
   <div aria-hidden="true" class="absolute top-[25%] right-[18%] w-14 h-14 rounded-full bg-secondary"></div>
   <div aria-hidden="true" class="absolute bottom-[15%] left-[22%] w-8 h-8 rounded-full bg-primary-container"></div>
@@ -232,7 +236,7 @@ $collections = [
 
 </main>
 
-<div data-home-reveal>
+<div class="home-footer" data-home-reveal>
   <?php include 'partials/customer_footer.php'; ?>
 </div>
 

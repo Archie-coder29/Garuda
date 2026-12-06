@@ -14,18 +14,19 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 ?>
 <header class="fixed top-0 left-0 w-full z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
 <div class="w-full bg-white shadow-sm border-b border-surface-container">
-<div class="max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
-<a href="<?= $BASE ?>./" class="flex items-center gap-2 group">
+<div class="store-header-row max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
+<a href="<?= $BASE ?>./" class="store-header-logo flex items-center gap-2 group">
 <img src="<?= $BASE ?>Images/header-logo.webp" width="216" height="142" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
+<?php if ($ACTIVE === 'home'): ?><span class="home-header-brand-name hidden" aria-hidden="true">Garuda Toys</span><?php endif; ?>
 </a>
-<div class="flex items-center gap-2 md:gap-4 lg:gap-8">
-<nav class="flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface">
-<a href="<?= $BASE ?>./" class="<?= navcls($ACTIVE==='home') ?> hover:text-primary transition-colors">Home</a>
-<a href="<?= $BASE ?>news" class="<?= navcls($ACTIVE==='news') ?> hover:text-primary transition-colors">News</a>
-<a href="<?= $BASE ?>shop" class="<?= navcls($ACTIVE==='shop') ?> hover:text-primary transition-colors">Shop</a>
-<a href="<?= $BASE ?>about" class="<?= navcls($ACTIVE==='about') ?> hover:text-primary transition-colors">About</a>
+<div class="store-header-content flex items-center gap-2 md:gap-4 lg:gap-8">
+<nav class="store-header-nav flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface" aria-label="Main navigation">
+<a href="<?= $BASE ?>./" class="<?= navcls($ACTIVE==='home') ?> hover:text-primary transition-colors"<?= $ACTIVE === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
+<a href="<?= $BASE ?>news" class="<?= navcls($ACTIVE==='news') ?> hover:text-primary transition-colors"<?= $ACTIVE === 'news' ? ' aria-current="page"' : '' ?>>News</a>
+<a href="<?= $BASE ?>shop" class="<?= navcls($ACTIVE==='shop') ?> hover:text-primary transition-colors"<?= $ACTIVE === 'shop' ? ' aria-current="page"' : '' ?>>Shop</a>
+<a href="<?= $BASE ?>about" class="<?= navcls($ACTIVE==='about') ?> hover:text-primary transition-colors"<?= $ACTIVE === 'about' ? ' aria-current="page"' : '' ?>>About</a>
 </nav>
-<div class="flex items-center gap-2 md:gap-5">
+<div class="store-header-tools flex items-center gap-2 md:gap-5">
 <a href="<?= $BASE ?>wishlist" aria-label="Wishlist" class="text-on-surface hover:text-primary transition-colors flex items-center"><span class="material-symbols-outlined text-[24px]">favorite</span></a>
 <a href="<?= $BASE ?>history" aria-label="Order History" class="text-on-surface hover:text-primary transition-colors hidden sm:flex items-center"><span class="material-symbols-outlined text-[24px]">history</span></a>
 <button type="button" onclick="Cart.open()" aria-label="Cart" class="relative text-on-surface hover:text-primary transition-colors flex items-center">
@@ -39,9 +40,9 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 </a>
 <?php if($is_logged_in): ?>
 <div class="hidden lg:block font-headline-sm text-[16px] font-bold text-on-surface">Hi, <?= htmlspecialchars(explode(' ', $_SESSION['nama'])[0]) ?>!</div>
-<a href="<?= $BASE ?>logout" class="px-2 sm:px-4 py-1.5 whitespace-nowrap rounded-md border border-red-500 text-red-500 hover:bg-red-50 font-body-md text-sm transition-colors">Logout</a>
+<a href="<?= $BASE ?>logout" class="store-header-account px-2 sm:px-4 py-1.5 whitespace-nowrap rounded-md border border-red-500 text-red-500 hover:bg-red-50 font-body-md text-sm transition-colors">Logout</a>
 <?php else: ?>
-<a href="<?= $BASE ?>login" class="px-2 sm:px-4 py-1.5 whitespace-nowrap rounded-md border border-primary text-primary hover:bg-primary-container/20 font-body-md text-sm transition-colors">Sign in</a>
+<a href="<?= $BASE ?>login" class="store-header-account px-2 sm:px-4 py-1.5 whitespace-nowrap rounded-md border border-primary text-primary hover:bg-primary-container/20 font-body-md text-sm transition-colors">Sign in</a>
 <?php endif; ?>
 </div>
 </div>

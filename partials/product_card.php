@@ -66,7 +66,7 @@
         </div>
 
     </div>
-    <div class="mt-2 grid grid-cols-[minmax(0,3fr)_minmax(0,7fr)] gap-1.5">
+    <div class="product-card-actions mt-2 grid grid-cols-[minmax(0,3fr)_minmax(0,7fr)] gap-1.5">
         <button type="button" class="add-cart-btn flex min-h-9 items-center justify-center gap-0.5 rounded-full bg-surface-container px-0.5 text-[10px] sm:text-xs font-semibold hover:bg-primary hover:text-on-primary disabled:opacity-50"
             aria-label="Add to Cart" onclick="Cart.add(this.closest('.product-item').dataset, 1, this.closest('.product-item'))" <?= $stok <= 0 ? 'disabled' : '' ?>>
             <span class="material-symbols-outlined text-[13px] sm:text-[16px]" aria-hidden="true">shopping_cart</span><span>Add</span>
