@@ -77,6 +77,123 @@ article:hover{box-shadow:0 8px 22px rgba(27,28,28,.09);}
 button:not(:disabled){box-shadow:0 1px 3px rgba(0,0,0,.06);}
 select, input[type="text"], input[type="email"], input[type="number"], input[type="url"], input[type="password"]{box-shadow:0 1px 2px rgba(0,0,0,.04) inset;}
 footer{box-shadow:0 -2px 12px rgba(0,0,0,.04);}
+
+.store-instagram-float {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 24% 100%, #f4a63a, #d13679 49%, #7834b0 88%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(42, 21, 28, .26);
+}
+
+.store-instagram-float:hover { filter: brightness(1.08); }
+.store-instagram-float:focus-visible { outline: 2px solid #602099; outline-offset: 3px; }
+
+.store-instagram-camera {
+  position: relative;
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: .42rem;
+}
+
+.store-instagram-camera::before {
+  width: .63rem;
+  height: .63rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  content: '';
+}
+
+.store-instagram-camera::after {
+  position: absolute;
+  top: .14rem;
+  right: .14rem;
+  width: .2rem;
+  height: .2rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+@media (max-width: 63.99rem) {
+  body:has(#mobilePayBar) .store-instagram-float {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 47.99rem) {
+  :is(.home-page, .about-page) { --store-header-height: 6.5rem; }
+
+  :is(.home-page, .about-page) .store-header-row {
+    display: grid;
+    height: var(--store-header-height);
+    grid-template: 3.5rem 1fr / minmax(0, 1fr) auto auto;
+    gap: 0 .3rem;
+    padding-inline: .75rem;
+  }
+
+  :is(.home-page, .about-page) .store-header-content { display: contents; }
+  :is(.home-page, .about-page) .store-header-logo { grid-area: 1 / 1; gap: .35rem; }
+  :is(.home-page, .about-page) .store-header-logo img { flex-shrink: 0; height: 1.8rem; }
+
+  :is(.home-page, .about-page) .store-header-brand-name {
+    display: block;
+    overflow: hidden;
+    color: #4f320d;
+    font-size: .88rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :is(.home-page, .about-page) .store-header-tools { grid-area: 1 / 2; gap: .1rem; }
+  :is(.home-page, .about-page) .store-header-tools > :is(a, button) {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+
+  :is(.home-page, .about-page) .store-header-account {
+    display: inline-flex;
+    min-height: 2.5rem;
+    grid-area: 1 / 3;
+    align-items: center;
+    justify-content: center;
+    border-radius: .65rem;
+    font-family: inherit;
+    font-size: .82rem;
+  }
+
+  :is(.home-page, .about-page) .store-header-nav {
+    display: grid;
+    grid-area: 2 / 1 / 3 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-self: stretch;
+    gap: .25rem;
+    border-top: 1px solid #eee5dc;
+    font-family: inherit;
+  }
+
+  :is(.home-page, .about-page) .store-header-nav a {
+    display: grid;
+    min-height: 2.75rem;
+    place-items: center;
+    border-bottom: 2px solid transparent;
+  }
+
+  :is(.home-page, .about-page) .store-header-nav [aria-current='page'] { border-color: #9a683a; }
+  :is(.home-page, .about-page) #cartBadge { top: .1rem; right: .1rem; }
+}
 </style>
 <?php if (empty($USE_HOME_STYLES)): ?>
 <script src="https://cdn.tailwindcss.com"></script>

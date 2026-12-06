@@ -1,0 +1,176 @@
+.about-page {
+  background: #f8f6f3;
+  color: #29231d;
+  font-family: Outfit, system-ui, sans-serif;
+}
+
+.about-content {
+  display: grid;
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-top: calc(var(--store-header-height, 5rem) + clamp(1.75rem, 5vw, 3.75rem));
+  padding-bottom: 2rem;
+  gap: clamp(1.5rem, 4vw, 3.25rem);
+  font-family: Outfit, system-ui, sans-serif;
+}
+
+.about-hero,
+.about-contact {
+  scroll-margin-top: calc(var(--store-header-height, 5rem) + .75rem);
+}
+
+.about-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.about-hero h1 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2.05rem, 4.5vw, 3.65rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.06;
+}
+
+.about-hero-copy p,
+.about-contact > p {
+  max-width: 36rem;
+  margin-top: .9rem;
+  color: #574c41;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.about-hero-image {
+  display: grid;
+  min-height: clamp(13rem, 29vw, 20rem);
+  place-items: center;
+  padding: 1.25rem;
+  border: .55rem solid #fff;
+  border-radius: 1.5rem;
+  background: #f2e7d8;
+  box-shadow: 0 10px 25px rgba(66, 43, 24, .09);
+}
+
+.about-hero-image img {
+  width: min(100%, 20rem);
+  height: auto;
+  object-fit: contain;
+}
+
+.about-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.35rem;
+}
+
+.about-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .45rem;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  background: #75502d;
+  color: #fff;
+  font-weight: 650;
+}
+
+.about-button:hover { background: #5a3e23; }
+
+.about-values,
+.about-contact-links { display: grid; gap: 1rem; }
+.about-values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.about-value,
+.about-contact {
+  border: 1px solid #eee5da;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(66, 43, 24, .045);
+}
+
+.about-value { padding: 1.2rem; }
+
+.about-value-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  max-width: none;
+  place-items: center;
+  margin-bottom: .75rem;
+  border-radius: .75rem;
+  background: #f6e5d1;
+  color: #714820;
+  font-size: 1.2rem;
+}
+
+.about-value:nth-child(2) .about-value-icon { background: #e1ebe9; color: #284b45; }
+
+.about-value-icon::before {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid currentColor;
+  border-radius: .25rem;
+  content: '';
+}
+
+.about-value-icon-quality::before {
+  display: grid;
+  place-items: center;
+  border-radius: .25rem .25rem .45rem .45rem;
+  font: 700 .75rem / 1 system-ui, sans-serif;
+  content: '\2713';
+}
+
+.about-value-icon-skill::before {
+  background:
+    radial-gradient(circle at 28% 28%, currentColor 0 1px, transparent 1.4px),
+    radial-gradient(circle at 50% 50%, currentColor 0 1px, transparent 1.4px),
+    radial-gradient(circle at 72% 72%, currentColor 0 1px, transparent 1.4px);
+}
+
+.about-value-icon-guide::before {
+  height: .86rem;
+  background: linear-gradient(90deg, transparent 46%, currentColor 46% 55%, transparent 55%);
+}
+
+.about-value h2 { font-size: 1.13rem; font-weight: 700; }
+.about-value p { margin-top: .4rem; color: #574c41; line-height: 1.55; }
+
+.about-contact { padding: clamp(1.15rem, 3.4vw, 2.35rem); }
+.about-contact h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; line-height: 1.2; }
+.about-contact > p { margin-top: .45rem; }
+.about-contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.2rem; }
+
+.about-contact-card {
+  display: grid;
+  min-height: 4.65rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem;
+  border: 1px solid #ede3d8;
+  border-radius: 1rem;
+  background: #faf5ee;
+  color: #32271d;
+}
+
+.about-contact-card:hover { background: #f4e9db; }
+.about-contact-card img { width: 2.2rem; height: 2.2rem; object-fit: contain; }
+.about-contact-card strong, .about-contact-card small { display: block; }
+.about-contact-card small { margin-top: .2rem; color: #654e3d; font-size: .82rem; }
+.about-contact-arrow { color: #714820; font-size: 1.13rem; }
+.about-button:focus-visible, .about-contact-card:focus-visible { outline: 2px solid #75502d; outline-offset: 3px; }
+
+@media (max-width: 47.99rem) {
+  .about-hero,
+  .about-values,
+  .about-contact-links { grid-template-columns: minmax(0, 1fr); }
+  .about-hero-image { min-height: 0; }
+  .about-hero-image img { width: min(75%, 13.5rem); }
+}

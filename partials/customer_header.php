@@ -17,7 +17,7 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 <div class="store-header-row max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
 <a href="<?= $BASE ?>./" class="store-header-logo flex items-center gap-2 group">
 <img src="<?= $BASE ?>Images/header-logo.webp" width="216" height="142" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
-<?php if ($ACTIVE === 'home'): ?><span class="home-header-brand-name hidden" aria-hidden="true">Garuda Toys</span><?php endif; ?>
+<?php if (in_array($ACTIVE, ['home', 'about'], true)): ?><span class="store-header-brand-name hidden" aria-hidden="true">Garuda Toys</span><?php endif; ?>
 </a>
 <div class="store-header-content flex items-center gap-2 md:gap-4 lg:gap-8">
 <nav class="store-header-nav flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface" aria-label="Main navigation">
@@ -48,6 +48,10 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 </div>
 </div>
 </header>
+
+<a class="store-instagram-float" href="https://www.instagram.com/garuda.toys/" target="_blank" rel="noopener noreferrer" aria-label="Visit Garuda Toys on Instagram (opens in a new tab)">
+  <span class="store-instagram-camera" aria-hidden="true"></span>
+</a>
 
 <!-- CART MODAL -->
 <div id="cartModal" class="fixed inset-0 z-[60] hidden">
