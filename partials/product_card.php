@@ -4,7 +4,7 @@
     $img = catalog_image_path($row['gambar'] ?? null);
     $stok = (int) $row['stok'];
     $productHeading = ($ACTIVE ?? '') === 'home' ? 'h3' : 'h2';
-    $alt_txt = $img === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($row['alt_gambar'] ?? '') ?: $row['nama_produk']);
+    $alt_txt = catalog_image_alt($img, $row['alt_gambar'] ?? null, $row['nama_produk']);
 ?>
 <article class="product-item group relative flex flex-col justify-between bg-surface-container-lowest rounded-2xl p-2.5 md:p-3 shadow-[0_6px_20px_rgba(79,97,111,0.06)] md:shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_40px_rgba(74,92,106,0.08)] transition-all duration-300"
     data-id="<?= $row['id'] ?>"
@@ -12,11 +12,9 @@
     data-name="<?= htmlspecialchars($row['nama_produk'], ENT_QUOTES) ?>"
     data-price="<?= (int) $row['harga'] ?>"
     data-img="<?= htmlspecialchars($img, ENT_QUOTES) ?>">
-    <div>
+    <div class="relative">
         <div class="relative w-full aspect-square rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center">
-            <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block w-full h-full" aria-label="<?= htmlspecialchars($row['nama_produk'], ENT_QUOTES) ?>">
-                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($alt_txt) ?>" loading="lazy">
-            </a>
+            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($alt_txt) ?>" loading="lazy" decoding="async">
             <div class="absolute top-1.5 left-1.5 md:top-2.5 md:left-2.5 flex flex-col gap-1 items-start">
                 <?php if ($stok > 0): ?>
                 <span class="bg-[#4E9F3D] text-white px-2 md:px-2.5 py-0.5 rounded-full font-label-sm text-[9px] md:text-[10px] tracking-wide font-bold shadow-xs">In Stock</span>
@@ -24,7 +22,7 @@
                 <span class="bg-error-container text-on-error-container px-2 md:px-2.5 py-0.5 rounded-full font-label-sm text-[9px] md:text-[10px] font-bold shadow-xs">Out of Stock</span>
                 <?php endif; ?>
             </div>
-            <button type="button" aria-label="Save to Wishlist" aria-pressed="false" class="fav-btn absolute top-1.5 right-1.5 md:top-2.5 md:right-2.5 w-7 h-7 md:w-8 md:h-8 rounded-full bg-surface-container-lowest/85 backdrop-blur-md text-on-surface-variant hover:text-rose-600 aria-pressed:text-rose-600 aria-pressed:bg-rose-100 hover:bg-surface-container-lowest aria-pressed:hover:bg-rose-100 transition-all active:scale-75 flex items-center justify-center shadow-xs" onclick="Fav.toggle(this.closest('.product-item').dataset)">
+            <button type="button" aria-label="Save to Wishlist" aria-pressed="false" class="fav-btn absolute z-10 top-1.5 right-1.5 md:top-2.5 md:right-2.5 w-7 h-7 md:w-8 md:h-8 rounded-full bg-surface-container-lowest/85 backdrop-blur-md text-on-surface-variant hover:text-rose-600 aria-pressed:text-rose-600 aria-pressed:bg-rose-100 hover:bg-surface-container-lowest aria-pressed:hover:bg-rose-100 transition-all active:scale-75 flex items-center justify-center shadow-xs" onclick="Fav.toggle(this.closest('.product-item').dataset)">
                 <span class="material-symbols-outlined text-[16px] md:text-[18px]">favorite</span>
             </button>
         </div>
@@ -44,7 +42,7 @@
                 <?php if (!empty($row['usia'])): ?><span class="px-2 py-0.5 rounded-full bg-secondary-container/50 text-on-secondary-container font-semibold"><?= htmlspecialchars($row['usia']) ?></span><?php endif; ?>
             </div>
 
-            <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block">
+            <a href="<?= htmlspecialchars(product_path($row)) ?>" class="block after:absolute after:inset-0">
                 <<?= $productHeading ?> class="product-name font-headline-sm md:font-body-md text-body-md font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-2 md:line-clamp-1 leading-snug mt-0.5 md:mt-0">
                     <?= htmlspecialchars($row['nama_produk']) ?>
                 </<?= $productHeading ?>>

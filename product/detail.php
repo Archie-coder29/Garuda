@@ -16,7 +16,7 @@ if ($p) {
 
 $imagePath = catalog_image_path($p['gambar'] ?? null);
 $img = '../' . $imagePath;
-$imgAlt = $imagePath === 'Images/logo.jpg' ? 'Garuda Toys' : (trim($p['alt_gambar'] ?? '') ?: $p['nama_produk']);
+$imgAlt = catalog_image_alt($imagePath, $p['alt_gambar'] ?? null, $p['nama_produk'] ?? '');
 $stok = $p ? (int) $p['stok'] : 0;
 
 $PAGE_TITLE = ($p ? $p['nama_produk'] : 'Product not found') . ' - Toko Mainan Garuda';

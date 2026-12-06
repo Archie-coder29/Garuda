@@ -10,7 +10,7 @@ require_once __DIR__ . '/site.php';
  *   $CANONICAL_PATH - public route, or an empty string for the homepage
  *   $ROBOTS - indexing directive
  *   $STRUCTURED_DATA - optional Schema.org data
- *   $USE_HOME_STYLES - load the compiled homepage stylesheet
+ *   $USE_HOME_STYLES - load the compiled homepage stylesheet and preload the hero
  */
 $PAGE_TITLE    = isset($PAGE_TITLE) ? $PAGE_TITLE : 'Toko Mainan Garuda - Wooden Educational Toys';
 $META_DESC     = isset($META_DESC) ? $META_DESC : 'Shop SNI-certified, non-toxic wooden educational and Montessori toys handcrafted by Indonesian artisans. Safe, natural toys for every age.';
@@ -18,6 +18,10 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 ?>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<?php if (!empty($USE_HOME_STYLES)): ?>
+<link rel="preload" as="image" href="Images/home-hero-mobile.webp" media="(width < 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="Images/home-hero.webp" media="(width >= 768px)" fetchpriority="high">
+<?php endif; ?>
 <title><?= htmlspecialchars($PAGE_TITLE) ?></title>
 <meta name="description" content="<?= htmlspecialchars($META_DESC) ?>">
 <meta name="keywords" content="<?= htmlspecialchars($META_KEYWORDS) ?>">

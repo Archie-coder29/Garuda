@@ -26,8 +26,6 @@ $USE_HOME_STYLES = true;
 <html lang="en">
 <head>
 <?php include 'partials/head.php'; ?>
-<link rel="preload" as="image" href="Images/home-hero-mobile.webp" media="(width < 768px)" fetchpriority="high">
-<link rel="preload" as="image" href="Images/home-hero.webp" media="(width >= 768px)" fetchpriority="high">
 <style>
   .home-hero { min-height: 72vh; background-color: #4f453b; }
   .home-hero-image, .home-hero-image::after { position: absolute; inset: 0; }
@@ -50,7 +48,7 @@ $USE_HOME_STYLES = true;
 <section class="home-hero relative w-full">
   <picture class="home-hero-image">
     <source media="(width >= 768px)" srcset="Images/home-hero.webp" width="1600" height="704">
-    <img src="Images/home-hero-mobile.webp" width="900" height="396" alt="" fetchpriority="high">
+    <img src="Images/home-hero-mobile.webp" width="900" height="396" alt="Puzzle and board games" fetchpriority="high">
   </picture>
   <div class="relative max-w-7xl mx-auto px-gutter h-full flex items-center" style="min-height:72vh;">
     <div class="max-w-xl py-space-xl">
@@ -65,7 +63,7 @@ $USE_HOME_STYLES = true;
 <section class="bg-surface-container-low py-space-xl">
   <div class="max-w-7xl mx-auto px-gutter grid grid-cols-1 md:grid-cols-2 gap-space-xl items-center">
     <div class="flex justify-center">
-      <img src="Images/home-party-games.webp" width="900" height="530" alt="A child choosing a toy with an adult" loading="lazy" decoding="async" class="w-full max-w-md h-[400px] object-cover blob-big shadow-sm">
+      <img src="Images/home-party-games.webp" width="900" height="530" alt="Child choosing a toy" loading="lazy" decoding="async" class="w-full max-w-md h-[400px] object-cover blob-big shadow-sm">
     </div>
     <div class="flex flex-col gap-space-md">
       <h2 class="font-headline-xl text-[40px] font-semibold text-on-surface">First Purchase Discount 50%</h2>
@@ -84,11 +82,11 @@ $USE_HOME_STYLES = true;
       <span class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">Our story</span>
     </a>
     <a href="news" class="flex flex-col items-center gap-4 group">
-      <img src="Images/home-for-every-family.webp" width="448" height="306" alt="Board games on a shelf" loading="lazy" decoding="async" class="w-56 h-44 object-cover blob-2 border-[3px] border-[#6ab0b3] p-1 group-hover:scale-105 transition-transform">
+      <img src="Images/home-for-every-family.webp" width="448" height="306" alt="Board games" loading="lazy" decoding="async" class="w-56 h-44 object-cover blob-2 border-[3px] border-[#6ab0b3] p-1 group-hover:scale-105 transition-transform">
       <span class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">For every family</span>
     </a>
     <a href="news" class="flex flex-col items-center gap-4 group">
-      <img src="Images/home-friendly-service.webp" width="448" height="280" alt="Plush rabbit with a red ribbon" loading="lazy" decoding="async" class="w-56 h-44 object-cover blob-3 group-hover:scale-105 transition-transform">
+      <img src="Images/home-friendly-service.webp" width="448" height="280" alt="Plush rabbit" loading="lazy" decoding="async" class="w-56 h-44 object-cover blob-3 group-hover:scale-105 transition-transform">
       <span class="font-headline-sm text-on-surface font-medium border-b-[3px] border-dotted border-outline-variant pb-2">Friendly service</span>
     </a>
   </div>
@@ -128,6 +126,38 @@ $USE_HOME_STYLES = true;
       <div>
         <h3 class="font-headline-sm text-headline-sm font-semibold">Compare before you buy</h3>
         <p class="mt-2 text-on-surface-variant">Save a few options to your Wishlist, then compare the photos, age ranges, prices, and availability. If you are buying a gift, start with something the child can play with alongside a family member.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-surface-container-low py-space-xl" aria-labelledby="toy-shopping-guide">
+  <div class="max-w-7xl mx-auto px-gutter">
+    <h2 id="toy-shopping-guide" class="font-headline-lg text-headline-lg font-semibold">Toy shopping questions</h2>
+    <div class="mt-space-md grid gap-space-lg md:grid-cols-2">
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">What can I choose for a child who likes building?</h3>
+        <p class="mt-2 text-on-surface-variant">Stacking toys and building blocks give children several ways to use the same pieces. They can copy a simple tower, build a bridge for a toy vehicle, or sort the blocks before starting a new design. Check the product photos for the size and shape of the pieces. Think about whether the child prefers building independently or sharing pieces with a sibling.</p>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">What suits a child who enjoys puzzles?</h3>
+        <p class="mt-2 text-on-surface-variant">A picture puzzle gives the child a scene to work toward. A matching or sorting game gives them a shorter task they can repeat with different pieces. Look at the number and size of the pieces before choosing. For a gift, choose a theme the child already enjoys so you can talk about the pictures or characters as you play together.</p>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">What works for play with the whole family?</h3>
+        <p class="mt-2 text-on-surface-variant">Look for a game with rules you can explain in a few minutes. Younger players can help sort pieces or move a token while older players take turns reading the rules. When comparing games, check the suggested age and, when available, the number of players and time needed for a round. That helps you choose between a quick activity and a longer game night.</p>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">How do I choose a gift for a younger child?</h3>
+        <p class="mt-2 text-on-surface-variant">Ask the parent or caregiver about the child's age, interests, and toys they already use. Look at the recommended age on the product page and check whether the set includes small pieces or needs adult supervision. A toy that fits an existing interest, such as sorting shapes or making up stories, is easier to introduce during a short play session.</p>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">What should I check before placing an order?</h3>
+        <p class="mt-2 text-on-surface-variant">Open the product page to review the images, price, recommended age, and current stock. Check what comes in the set so you know which pieces are included. If a photo shows several items together, use the product description to confirm what you will receive. Compare the total in your cart with your budget, including any delivery cost shown at checkout. For a gift, double-check the delivery address and order details before paying.</p>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm font-semibold">Can I compare toys before I decide?</h3>
+        <p class="mt-2 text-on-surface-variant">Save the products you are considering to your Wishlist. When you return, compare the activities the child can do with each one. For example, a stacker gives them pieces to fit together in order, while a block set lets them build something different each time. Once you have picked a toy, add it to your cart and review the quantity before checkout.</p>
       </div>
     </div>
   </div>
