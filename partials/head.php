@@ -19,8 +19,7 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
 <?php if (!empty($USE_HOME_STYLES)): ?>
-<link rel="preload" as="image" href="Images/home-hero-mobile.webp" media="(width < 768px)" fetchpriority="high">
-<link rel="preload" as="image" href="Images/home-hero.webp" media="(width >= 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="Images/home-banner-wooden-toys.webp" fetchpriority="high">
 <?php endif; ?>
 <title><?= htmlspecialchars($PAGE_TITLE) ?></title>
 <meta name="description" content="<?= htmlspecialchars($META_DESC) ?>">

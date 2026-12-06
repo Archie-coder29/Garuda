@@ -11,6 +11,7 @@
     data-order="<?= $idx ?>"
     data-name="<?= htmlspecialchars($row['nama_produk'], ENT_QUOTES) ?>"
     data-price="<?= (int) $row['harga'] ?>"
+    <?= ($ACTIVE ?? '') === 'home' ? 'data-home-reveal' : '' ?>
     data-img="<?= htmlspecialchars($img, ENT_QUOTES) ?>">
     <div class="relative">
         <div class="relative w-full aspect-square rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center">

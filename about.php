@@ -17,7 +17,10 @@ $ACTIVE = 'about';
 <main class="min-h-screen pt-20">
   <div class="max-w-5xl mx-auto px-gutter py-space-xl">
     <h1 class="font-headline-xl text-headline-xl font-semibold mb-4">About Garuda Toys</h1>
-    <p class="max-w-2xl text-body-lg text-on-surface-variant leading-relaxed">Garuda Toys is an Indonesian toy store specializing in wooden educational toys. Our collection is handcrafted by Indonesian artisans and designed to help children explore, build skills, and learn through play with their families.</p>
+    <section id="our-company" class="scroll-mt-24" aria-labelledby="our-company-title">
+      <h2 id="our-company-title" class="font-headline-lg text-headline-lg font-semibold mb-2">Our Company</h2>
+      <p class="max-w-2xl text-body-lg text-on-surface-variant leading-relaxed">Garuda Toys is an Indonesian toy store specializing in wooden educational toys. Our collection is handcrafted by Indonesian artisans and designed to help children explore, build skills, and learn through play with their families.</p>
+    </section>
     <section class="mt-space-lg rounded-2xl bg-surface-container-low p-space-lg">
       <h2 class="font-headline-sm text-headline-sm font-semibold mb-3">Contact &amp; Social Media</h2>
       <div class="flex flex-wrap gap-3">
