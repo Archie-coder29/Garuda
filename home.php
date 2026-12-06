@@ -115,12 +115,12 @@ $collections = [
 </section>
 
 <section id="favorite-collections" class="home-store-section" aria-labelledby="collections-title">
-  <h2 id="collections-title" class="home-store-title home-holiday-heading" data-home-reveal>Favorite Collections</h2>
+  <h2 id="collections-title" class="home-store-title" data-home-reveal>Favorite Collections</h2>
   <div class="home-collection-grid">
     <?php foreach ($collections as [$label, $file, $width, $height, $alt]): ?>
       <a class="home-collection-card" href="shop?<?= htmlspecialchars(http_build_query(['kategori' => $label])) ?>" data-home-reveal>
         <img src="<?= htmlspecialchars(catalog_image_path($file)) ?>" width="<?= $width ?>" height="<?= $height ?>" alt="<?= htmlspecialchars($alt) ?>" loading="lazy" decoding="async">
-        <span><?= htmlspecialchars($label) ?> <span aria-hidden="true">&rarr;</span></span>
+        <span><?= htmlspecialchars($label) ?></span>
       </a>
     <?php endforeach; ?>
   </div>
@@ -193,7 +193,7 @@ $collections = [
       <p class="max-w-md text-on-surface-variant leading-relaxed">We aim to become Indonesia’s most trusted source for parenting guidance and educational toys, helping families make safe, hands-on, screen-free play a part of everyday life in the early years.</p>
     </div>
     <div class="flex flex-col items-center gap-4" data-home-reveal>
-      <img src="Images/home-banner-playing-together.webp" width="1376" height="768" alt="Parent and child playing with a puzzle" loading="lazy" decoding="async" class="home-brand-photo">
+      <img src="Images/home-brand-mission.webp" width="640" height="477" alt="Wooden stacking rings and a shape sorter on a shelf" loading="lazy" decoding="async" class="home-brand-photo">
       <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold border-b-[3px] border-dotted border-outline-variant pb-2">Our Mission</h2>
       <p class="max-w-md text-on-surface-variant leading-relaxed">We help parents choose toys with confidence. We share practical parenting guides and curate toys by age and skill, so families can find activities that fit their child’s stage of development.</p>
     </div>
