@@ -1,6 +1,7 @@
 <?php
 session_start();
 require 'koneksi.php';
+require_once 'partials/toy_finder.php';
 
 // Filter inputs
 $f_kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : '';
@@ -24,7 +25,7 @@ if ($produk) {
 }
 
 // Categories (keep in sync with the admin product forms)
-$cat_list = ['Sensory Skills', 'Fine Motor Skills', 'Gross Motor Skills', 'Cognitive'];
+$cat_list = TOY_FINDER_SKILLS;
 
 // Fixed age ranges for the age filter
 $usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years'];
@@ -181,6 +182,55 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 </div>
 </section>
 
+<details id="toy-finder" class="scroll-mt-28 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 md:p-space-lg">
+  <summary class="cursor-pointer font-headline-sm text-headline-sm font-semibold text-primary">AI Toy Finder</summary>
+  <p class="mt-2 max-w-2xl text-on-surface-variant">Choose your child’s age, the skill they’re working on, and your budget. Get up to three picks from toys currently in stock.</p>
+  <form method="post" action="toy_finder.php" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-toy-finder-form>
+    <label class="flex flex-col gap-1 font-semibold">
+      Child’s age
+      <select name="age" required class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
+        <option value="" disabled selected>Choose age</option>
+        <?php foreach (TOY_FINDER_AGES as $months): ?>
+          <?php $label = $months === 0 ? 'Newborn' : ($months <= 18 ? "$months months" : ($months / 12) . ' years'); ?>
+          <option value="<?= $months ?>"><?= htmlspecialchars($label) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 font-semibold">
+      Skill
+      <select name="skill" class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
+        <option value="">Any skill</option>
+        <?php foreach (TOY_FINDER_SKILLS as $skill): ?>
+          <option value="<?= htmlspecialchars($skill) ?>"><?= htmlspecialchars($skill) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 font-semibold">
+      Budget per toy
+      <select name="budget" class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
+        <?php foreach (TOY_FINDER_BUDGETS as $budget): ?>
+          <option value="<?= $budget ?>"><?= $budget === 0 ? 'Any budget' : 'Up to Rp ' . number_format($budget, 0, ',', '.') ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <button type="submit" class="min-h-11 rounded-full bg-primary px-4 font-semibold text-on-primary hover:bg-on-primary-container disabled:opacity-60 lg:self-end">Find Toys</button>
+  </form>
+  <p class="mt-3 text-on-surface-variant" role="status" aria-live="polite" data-toy-finder-status hidden></p>
+  <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-toy-finder-results hidden></ul>
+  <template data-toy-finder-result>
+    <li class="min-w-0">
+      <a class="flex h-full items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-2.5 hover:border-primary" data-toy-href>
+        <img alt="" width="64" height="64" class="aspect-square w-16 shrink-0 rounded-md bg-white object-contain" data-toy-image>
+        <span class="min-w-0">
+          <strong class="block text-on-surface" data-toy-name></strong>
+          <span class="block text-xs text-on-surface-variant" data-toy-details></span>
+          <span class="block font-semibold text-primary" data-toy-price></span>
+        </span>
+      </a>
+    </li>
+  </template>
+</details>
+
 <!-- DESKTOP Control Bar: Search + Filters (hidden on mobile) -->
 <section class="hidden md:flex bg-surface-container-lowest p-3.5 rounded-2xl shadow-sm flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
 <div class="flex items-center gap-2.5 flex-1 max-w-xl">
@@ -305,6 +355,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 <?php include 'partials/customer_footer.php'; ?>
 
 <script src="assets/cart.js?v=3"></script>
+<script src="assets/toy-finder.js?v=<?= filemtime(__DIR__ . '/assets/toy-finder.js') ?>" defer></script>
 <script>
 // Toggle mobile age filter drawer
 function toggleMobileAgeDrawer() {
