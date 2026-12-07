@@ -12,7 +12,7 @@ $faqRecommendations = faq_articles_for_home($conn, $homeFaq);
 $featured = mysqli_query($conn, "SELECT * FROM products ORDER BY id DESC LIMIT 4");
 $featuredArticle = null;
 try {
-    $articleResult = mysqli_query($conn, "SELECT id, judul, slug, gambar FROM articles
+    $articleResult = mysqli_query($conn, "SELECT id, judul, slug, gambar, alt_gambar FROM articles
         WHERE LOWER(status) = 'published' AND (external_url IS NULL OR TRIM(external_url) = '')
         ORDER BY tanggal_rilis DESC, id DESC LIMIT 1");
     $featuredArticle = $articleResult ? mysqli_fetch_assoc($articleResult) : null;
@@ -164,13 +164,15 @@ $collections = [
 <?php if ($featuredArticle): ?>
   <?php
   $articleImage = catalog_image_path($featuredArticle['gambar']);
+  $articleAlt = trim($featuredArticle['alt_gambar'] ?? '') ?: $featuredArticle['judul'];
   if ($articleImage === 'Images/logo.jpg') {
       $articleImage = catalog_image_path('blok plastik.jpg.jpeg');
+      $articleAlt = $articleImage === 'Images/logo.jpg' ? 'Garuda Toys' : 'Child playing with colorful building blocks';
   }
   ?>
   <aside class="home-store-section" aria-label="Featured parenting article" data-home-reveal>
     <a class="home-article-card" href="<?= htmlspecialchars(article_path($featuredArticle)) ?>">
-      <div class="home-article-photo"><img src="<?= htmlspecialchars($articleImage) ?>" alt="" loading="lazy" decoding="async"></div>
+      <div class="home-article-photo"><img src="<?= htmlspecialchars($articleImage) ?>" alt="<?= htmlspecialchars($articleAlt) ?>" loading="lazy" decoding="async"></div>
       <div class="home-article-copy">
         <h2><?= htmlspecialchars($featuredArticle['judul']) ?></h2>
         <span>Read the article <span aria-hidden="true">&rarr;</span></span>
