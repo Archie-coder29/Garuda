@@ -184,36 +184,17 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 
 <details id="toy-finder" class="scroll-mt-28 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 md:p-space-lg">
   <summary class="cursor-pointer font-headline-sm text-headline-sm font-semibold text-primary">AI Toy Finder</summary>
-  <p class="mt-2 max-w-2xl text-on-surface-variant">Choose your child’s age, the skill they’re working on, and your budget. Get up to three picks from toys currently in stock.</p>
-  <form method="post" action="toy_finder.php" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-toy-finder-form>
+  <p class="mt-2 max-w-2xl text-on-surface-variant">Cari hadiah atau mainan untuk situasi tertentu? Ceritakan kebutuhanmu untuk mendapat pilihan dari stok toko dan ide memainkannya.</p>
+  <form method="post" action="toy_finder.php" class="mt-4 grid max-w-3xl gap-3" data-toy-finder-form>
     <label class="flex flex-col gap-1 font-semibold">
-      Child’s age
-      <select name="age" required class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
-        <option value="" disabled selected>Choose age</option>
-        <?php foreach (TOY_FINDER_AGES as $months): ?>
-          <?php $label = $months === 0 ? 'Newborn' : ($months <= 18 ? "$months months" : ($months / 12) . ' years'); ?>
-          <option value="<?= $months ?>"><?= htmlspecialchars($label) ?></option>
-        <?php endforeach; ?>
-      </select>
+      Mainan seperti apa yang kamu cari?
+      <textarea name="prompt" rows="3" required maxlength="<?= TOY_FINDER_PROMPT_LIMIT ?>" class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-normal" placeholder="Anak 5 tahun, butuh mainan yang bisa dimainkan di mobil tanpa suara. Maksimal Rp150 ribu."></textarea>
     </label>
-    <label class="flex flex-col gap-1 font-semibold">
-      Skill
-      <select name="skill" class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
-        <option value="">Any skill</option>
-        <?php foreach (TOY_FINDER_SKILLS as $skill): ?>
-          <option value="<?= htmlspecialchars($skill) ?>"><?= htmlspecialchars($skill) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <label class="flex flex-col gap-1 font-semibold">
-      Budget per toy
-      <select name="budget" class="min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 font-normal">
-        <?php foreach (TOY_FINDER_BUDGETS as $budget): ?>
-          <option value="<?= $budget ?>"><?= $budget === 0 ? 'Any budget' : 'Up to Rp ' . number_format($budget, 0, ',', '.') ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <button type="submit" class="min-h-11 rounded-full bg-primary px-4 font-semibold text-on-primary hover:bg-on-primary-container disabled:opacity-60 lg:self-end">Find Toys</button>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="rounded-full border border-outline-variant px-3 py-2 text-sm hover:border-primary" data-toy-example="Cari hadiah untuk anak 4 tahun yang suka menyusun benda. Budget Rp150 ribu.">Hadiah untuk anak</button>
+      <button type="button" class="rounded-full border border-outline-variant px-3 py-2 text-sm hover:border-primary" data-toy-example="Anak 5 tahun, butuh mainan yang bisa dimainkan di mobil tanpa suara. Maksimal Rp150 ribu.">Mainan untuk perjalanan</button>
+    </div>
+    <button type="submit" class="min-h-11 justify-self-start rounded-full bg-primary px-4 font-semibold text-on-primary hover:bg-on-primary-container disabled:opacity-60">Cari rekomendasi</button>
   </form>
   <p class="mt-3 text-on-surface-variant" role="status" aria-live="polite" data-toy-finder-status hidden></p>
   <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-toy-finder-results hidden></ul>
@@ -225,6 +206,8 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
           <strong class="block text-on-surface" data-toy-name></strong>
           <span class="block text-xs text-on-surface-variant" data-toy-details></span>
           <span class="block font-semibold text-primary" data-toy-price></span>
+          <span class="mt-2 block text-sm text-on-surface" data-toy-reason></span>
+          <span class="mt-1 block text-sm text-on-surface-variant" data-toy-play></span>
         </span>
       </a>
     </li>
