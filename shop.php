@@ -1,7 +1,6 @@
 <?php
 session_start();
 require 'koneksi.php';
-require_once 'partials/toy_finder.php';
 
 // Filter inputs
 $f_kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : '';
@@ -25,7 +24,7 @@ if ($produk) {
 }
 
 // Categories (keep in sync with the admin product forms)
-$cat_list = TOY_FINDER_SKILLS;
+$cat_list = ['Sensory Skills', 'Fine Motor Skills', 'Gross Motor Skills', 'Cognitive'];
 
 // Fixed age ranges for the age filter
 $usia_list = ['0-6 Months', '6-12 Months', '1-2 Years', '3-4 Years', '5+ Years'];
@@ -188,7 +187,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
   <form method="post" action="toy_finder.php" class="mt-4 grid max-w-3xl gap-3" data-toy-finder-form>
     <label class="flex flex-col gap-1 font-semibold">
       Mainan seperti apa yang kamu cari?
-      <textarea name="prompt" rows="3" required maxlength="<?= TOY_FINDER_PROMPT_LIMIT ?>" class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-normal" placeholder="Anak 5 tahun, butuh mainan yang bisa dimainkan di mobil tanpa suara. Maksimal Rp150 ribu."></textarea>
+      <textarea name="prompt" rows="3" required maxlength="500" class="w-full rounded-md border border-outline-variant bg-surface px-3 py-2 font-normal" placeholder="Anak 5 tahun, butuh mainan yang bisa dimainkan di mobil tanpa suara. Maksimal Rp150 ribu."></textarea>
     </label>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="rounded-full border border-outline-variant px-3 py-2 text-sm hover:border-primary" data-toy-example="Cari hadiah untuk anak 4 tahun yang suka menyusun benda. Budget Rp150 ribu.">Hadiah untuk anak</button>
