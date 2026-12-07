@@ -134,7 +134,8 @@ function toy_finder_catalog_picks(array $products, string $request, ?float $budg
     }
     usort($ranked, static fn($a, $b) => ($b['score'] <=> $a['score'])
         ?: ($a['price_distance'] <=> $b['price_distance']));
-    return array_slice($ranked, 0, 3);
+    $matches = array_filter($ranked, static fn($pick) => $pick['score'] > 0);
+    return $matches ? array_slice($matches, 0, 3) : array_slice($ranked, 0, 1);
 }
 
 function toy_finder_recommend(array $products, string $request, string $apiKey, ?callable $ai = null): array {
@@ -147,6 +148,7 @@ Return JSON with age_months (integer or null), budget_idr (integer or null), and
 Use the explicitly stated age of the intended child in months. Use null if the age is missing, ambiguous, or there are multiple different ages. Never infer age from school level or interests.
 Read the stated price target or limit in Indonesian rupiah, including shorthand like 150 ribu or 150rb. If no price is mentioned, use null. Budget is a preference: consider both cheaper and more expensive products and favor closer prices when the products meet the need equally well.
 Always give one to three closest in-stock choices, in order of relevance, using only supplied IDs. When there is no exact match, find the closest shared type, play activity, interest, or use case. A missing age is fine. If age is given, prioritize products within the catalog age range. If none fits the age, show the closest catalog alternatives with their age caveat.
+Return fewer than three when only one or two products share a concrete feature or play activity with the request. When strong matches exist, omit products that only share a broad theme. For example, an RC truck is a good alternative to an RC car, while a board game about directions is unrelated. If there are no strong matches, give just the closest option and explain the difference.
 Each pick must have an integer id, a short reason, and a short play_idea. Write both in Indonesian. Explain the concrete similarity and any meaningful differences. Give one simple play idea supported by the product, or an empty string when the stated age is outside the catalog range. Honor exclusions where possible and clearly say when an alternative differs. Do not invent capabilities, contents, or safety claims.
 PROMPT;
     $prompt .= "\n" . json_encode(['request' => $request, 'products' => array_values($catalog)],
