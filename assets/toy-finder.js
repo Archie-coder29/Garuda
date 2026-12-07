@@ -33,17 +33,8 @@
         status.textContent = error || 'Rekomendasi belum bisa dimuat. Coba lagi sebentar.';
         return;
       }
-      if (outcome === 'unavailable') {
-        status.textContent = 'AI Toy Finder sedang tidak tersedia. Coba lagi sebentar.';
-        return;
-      }
-      if (outcome === 'needs_age') {
-        status.textContent = 'Berapa usia anaknya? Tambahkan satu usia ke ceritamu, misalnya 4 tahun atau 18 bulan.';
-        prompt.focus();
-        return;
-      }
       if (!products.length) {
-        status.textContent = 'Belum ada mainan dalam stok yang cocok dengan ceritamu. Coba ubah budget atau kebutuhanmu.';
+        status.textContent = 'Saat ini belum ada produk yang tersedia di stok toko.';
         return;
       }
 
@@ -53,13 +44,23 @@
         card.querySelector('[data-toy-image]').src = product.image;
         card.querySelector('[data-toy-name]').textContent = product.name;
         card.querySelector('[data-toy-details]').textContent = [product.age, product.skill].filter(Boolean).join(' \u00b7 ');
-        card.querySelector('[data-toy-price]').textContent = product.price;
-        card.querySelector('[data-toy-reason]').textContent = product.reason;
-        card.querySelector('[data-toy-play]').textContent = 'Ide bermain: ' + product.play_idea;
+        const price = card.querySelector('[data-toy-price]');
+        price.textContent = product.price + (product.over_budget ? ' · Di atas budget' : '');
+        const ageNote = card.querySelector('[data-toy-age-note]');
+        if (ageNote) ageNote.hidden = !product.age_outside_range;
+        const reason = card.querySelector('[data-toy-reason]');
+        reason.classList.toggle('block', Boolean(product.reason));
+        reason.textContent = product.reason;
+        if (product.play_idea) {
+          const playIdea = card.querySelector('[data-toy-play]');
+          playIdea.hidden = false;
+          playIdea.classList.add('block');
+          playIdea.textContent = 'Ide bermain: ' + product.play_idea;
+        }
         results.append(card);
       }
       results.hidden = false;
-      status.textContent = 'Rekomendasi untuk ceritamu';
+      status.textContent = outcome === 'catalog' ? 'Pilihan terdekat di katalog' : 'Pilihan paling relevan untuk ceritamu';
     } catch {
       status.textContent = 'Rekomendasi belum bisa dimuat. Coba lagi sebentar.';
     } finally {

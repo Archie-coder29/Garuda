@@ -183,7 +183,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 
 <details id="toy-finder" class="scroll-mt-28 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 md:p-space-lg">
   <summary class="cursor-pointer font-headline-sm text-headline-sm font-semibold text-primary">AI Toy Finder</summary>
-  <p class="mt-2 max-w-2xl text-on-surface-variant">Cari hadiah atau mainan untuk situasi tertentu? Ceritakan kebutuhanmu untuk mendapat pilihan dari stok toko dan ide memainkannya.</p>
+  <p class="mt-2 max-w-2xl text-on-surface-variant">Ceritakan mainan yang kamu cari. Kalau pilihan persisnya belum ada, kami carikan yang paling mirip dari stok toko.</p>
   <form method="post" action="toy_finder.php" class="mt-4 grid max-w-3xl gap-3" data-toy-finder-form>
     <label class="flex flex-col gap-1 font-semibold">
       Mainan seperti apa yang kamu cari?
@@ -205,8 +205,9 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
           <strong class="block text-on-surface" data-toy-name></strong>
           <span class="block text-xs text-on-surface-variant" data-toy-details></span>
           <span class="block font-semibold text-primary" data-toy-price></span>
-          <span class="mt-2 block text-sm text-on-surface" data-toy-reason></span>
-          <span class="mt-1 block text-sm text-on-surface-variant" data-toy-play></span>
+          <span class="text-xs text-on-surface-variant" data-toy-age-note hidden>Rentang usia produk berbeda</span>
+          <span class="mt-2 text-sm text-on-surface" data-toy-reason></span>
+          <span class="mt-1 text-sm text-on-surface-variant" data-toy-play hidden></span>
         </span>
       </a>
     </li>
