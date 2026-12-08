@@ -48,7 +48,7 @@ $ACTIVE = 'shop';
 
 <?php include 'partials/customer_header.php'; ?>
 
-<main class="w-full bg-background min-h-screen pt-20">
+<main class="w-full bg-background min-h-screen store-header-offset">
 <div class="max-w-6xl mx-auto px-gutter py-space-lg flex flex-col gap-space-lg">
 
   <!-- Header -->

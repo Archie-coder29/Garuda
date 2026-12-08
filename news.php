@@ -101,7 +101,7 @@ if ($a) {
 
 <?php if ($a): ?>
 <!-- Secondary bar: breadcrumb + reading meta (mirrors the site's existing sub-bar pattern) -->
-<div class="bg-primary-container/10 border-b border-surface-container pt-20">
+<div class="bg-primary-container/10 border-b border-surface-container store-header-offset">
 <div class="max-w-7xl mx-auto px-gutter py-3 flex items-start gap-3">
 <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2 self-center">
 <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">
@@ -122,7 +122,7 @@ if ($a) {
 </div>
 <?php endif; ?>
 
-<main class="w-full bg-background min-h-screen">
+<main class="w-full bg-background min-h-screen<?= !$a ? ' store-header-offset' : '' ?>">
 <div class="max-w-7xl mx-auto px-gutter py-space-lg">
 
 <?php if (!$a): ?>
@@ -300,7 +300,7 @@ if ($a) {
 <style>
 .article-content h1,.article-content h2,.article-content h3{font-weight:600;line-height:1.3;margin:1.4em 0 .6em;color:#1b1c1c;}
 .article-content h1{font-size:28px;} .article-content h2{font-size:23px;} .article-content h3{font-size:19px;}
-.article-content h2,.article-content h3{scroll-margin-top:88px;}
+.article-content h2,.article-content h3{scroll-margin-top:calc(var(--store-header-height) + .5rem);}
 .article-content p{margin:0 0 1.1em;}
 .article-content a{color:#7a582f;text-decoration:underline;}
 .article-content ul,.article-content ol{margin:0 0 1.1em 1.5em;} .article-content ul{list-style:disc;} .article-content ol{list-style:decimal;}

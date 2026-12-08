@@ -21,9 +21,8 @@ $BASE = isset($BASE) ? $BASE : '';
 <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="<?= $BASE ?>about">About Company</a>
 </div>
 <div class="flex flex-col gap-3">
-<span class="font-label-lg text-label-lg text-primary font-bold uppercase tracking-wider">Store Galleries</span>
-<div class="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant"><strong class="text-on-surface">Jakarta Gallery:</strong><span>Jl. Senopati No. 42, Kebayoran Baru, South Jakarta</span></div>
-<div class="flex flex-col gap-1 font-body-sm text-body-sm text-on-surface-variant pt-2"><strong class="text-on-surface">Yogyakarta Atelier:</strong><span>Jl. Tirtodipuran No. 18, Mantrijeron, Yogyakarta</span></div>
+<span class="font-label-lg text-label-lg text-primary font-bold uppercase tracking-wider">Store Address</span>
+<address class="store-address font-body-sm text-body-sm text-on-surface-variant">Jalan Raden Patah No.155, Rejomulyo, Kecamatan Semarang Timur, Kota Semarang, Jawa Tengah 50122, Indonesia</address>
 </div>
 <div class="flex flex-col gap-3">
 <span class="font-label-lg text-label-lg text-primary font-bold uppercase tracking-wider">Certification</span>

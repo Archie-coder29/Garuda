@@ -78,7 +78,7 @@ $ACTIVE = 'news';
 
 <?php include 'partials/customer_header.php'; ?>
 
-<main class="w-full bg-background min-h-screen pt-20">
+<main class="w-full bg-background min-h-screen store-header-offset">
 <div class="flex flex-col w-full">
 <div class="relative w-full overflow-hidden">
 <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[840px] h-[340px] bg-gradient-to-b from-primary-container/15 via-primary-fixed/20 to-transparent blur-3xl pointer-events-none -z-10"></div>

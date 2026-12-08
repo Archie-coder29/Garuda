@@ -45,6 +45,7 @@ $ACTIVE = 'shop';
 <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .shop-mobile-filters { top: var(--store-header-height); }
 </style>
 </head>
 <body class="bg-background font-body-md text-body-md text-on-surface antialiased">
@@ -52,16 +53,16 @@ $ACTIVE = 'shop';
 
 <?php include 'partials/customer_header.php'; ?>
 
-<main class="w-full bg-background min-h-screen pt-16 md:pt-20 pb-12">
+<main class="w-full bg-background min-h-screen store-header-offset pb-12">
 <div class="flex flex-col w-full">
-<div class="relative w-full overflow-hidden">
+<div class="relative w-full md:overflow-hidden">
 <div class="hidden md:block absolute -top-24 right-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
 <div class="hidden md:block absolute top-48 -left-20 w-80 h-80 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none"></div>
 
 <!-- =========================================================
      MOBILE STICKY SEARCH, FILTER & CATEGORY CHIPS (< md)
      ========================================================= -->
-<div class="md:hidden sticky top-16 z-30 bg-surface/95 backdrop-blur-md px-4 pt-2.5 pb-2 shadow-[0_4px_16px_rgba(79,97,111,0.04)]">
+<div class="shop-mobile-filters md:hidden sticky z-30 bg-surface/95 backdrop-blur-md px-4 pt-2.5 pb-2 shadow-[0_4px_16px_rgba(79,97,111,0.04)]">
     <div class="flex items-center gap-2">
         <div class="relative flex-1">
             <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>

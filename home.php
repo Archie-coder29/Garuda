@@ -74,7 +74,7 @@ $collections = [
 
 <?php include 'partials/customer_header.php'; ?>
 
-<main class="w-full bg-background min-h-screen pt-20">
+<main class="w-full bg-background min-h-screen store-header-offset">
 
 <!-- HERO -->
 <section class="home-carousel" aria-label="Featured at Garuda Toys" aria-roledescription="carousel" data-home-carousel>

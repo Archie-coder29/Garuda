@@ -476,8 +476,6 @@
     font-family: Outfit, system-ui, sans-serif;
   }
 
-  .home-page > main { padding-top: var(--store-header-height); }
-
   .home-slide {
     align-items: flex-end;
     min-height: max(clamp(22rem, 57svh, 29rem), calc(55.82vw + 6rem));

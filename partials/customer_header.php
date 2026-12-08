@@ -13,11 +13,11 @@ $gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=Garuda@gmail.com';
 function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surface'; }
 ?>
 <header class="fixed top-0 left-0 w-full z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-<div class="w-full bg-white shadow-sm border-b border-surface-container">
-<div class="store-header-row max-w-7xl mx-auto px-2 sm:px-gutter h-20 flex items-center justify-between">
+<div class="store-header-shell w-full bg-white shadow-sm border-b border-surface-container">
+<div class="store-header-row max-w-7xl mx-auto px-2 sm:px-gutter flex items-center justify-between">
 <a href="<?= $BASE ?>./" class="store-header-logo flex items-center gap-2 group">
 <img src="<?= $BASE ?>Images/header-logo.webp" width="216" height="142" alt="Garuda Toys" class="h-8 sm:h-12 w-auto object-contain">
-<?php if (in_array($ACTIVE, ['home', 'about'], true)): ?><span class="store-header-brand-name hidden" aria-hidden="true">Garuda Toys</span><?php endif; ?>
+<span class="store-header-brand-name hidden" aria-hidden="true">Garuda Toys</span>
 </a>
 <div class="store-header-content flex items-center gap-2 md:gap-4 lg:gap-8">
 <nav class="store-header-nav flex items-center gap-8 font-headline-sm text-sm md:text-body-lg font-medium text-on-surface" aria-label="Main navigation">
@@ -33,11 +33,8 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 <span class="material-symbols-outlined text-[24px]">shopping_cart</span>
 <span id="cartBadge" class="hidden absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">0</span>
 </button>
+<a href="<?= htmlspecialchars($gmail) ?>" target="_blank" rel="noopener noreferrer" class="text-on-surface hover:text-primary transition-colors flex items-center" aria-label="Email Garuda Toys (opens Gmail in a new tab)" title="Garuda@gmail.com"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">mail</span></a>
 </div>
-<a href="<?= htmlspecialchars($gmail) ?>" target="_blank" rel="noopener noreferrer" class="hidden xl:flex items-center gap-2 text-on-surface hover:text-primary font-body-md font-medium transition-colors">
-<span class="material-symbols-outlined text-[20px]">mail</span>
-<span>Garuda@gmail.com</span>
-</a>
 <?php if($is_logged_in): ?>
 <div class="hidden lg:block font-headline-sm text-[16px] font-bold text-on-surface">Hi, <?= htmlspecialchars(explode(' ', $_SESSION['nama'])[0]) ?>!</div>
 <a href="<?= $BASE ?>logout" class="store-header-account px-2 sm:px-4 py-1.5 whitespace-nowrap rounded-md border border-red-500 text-red-500 hover:bg-red-50 font-body-md text-sm transition-colors">Logout</a>
