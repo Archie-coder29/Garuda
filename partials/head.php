@@ -157,7 +157,13 @@ footer{box-shadow:0 -2px 12px rgba(0,0,0,.04);}
 .store-header-shell { height: var(--store-header-height); }
 .store-header-row { height: 100%; }
 .store-header-offset { padding-top: var(--store-header-height); }
+.store-header-tools .material-symbols-outlined { font-size: 1.5rem; }
+.store-header-email-label { display: none; }
 .store-address { font-style: normal; }
+
+@media (min-width: 80rem) {
+  .store-header-email-label { display: inline; }
+}
 
 @media (width < 48rem) {
   :root { --store-header-height: 6.5rem; }

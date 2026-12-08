@@ -9,7 +9,8 @@
 $BASE   = isset($BASE) ? $BASE : '';
 $ACTIVE = isset($ACTIVE) ? $ACTIVE : '';
 $is_logged_in = isset($_SESSION['nama']);
-$gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=Garuda@gmail.com';
+$storeEmail = 'Garuda@gmail.com';
+$gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' . rawurlencode($storeEmail);
 function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surface'; }
 ?>
 <header class="fixed top-0 left-0 w-full z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
@@ -27,13 +28,16 @@ function navcls($on) { return $on ? 'text-primary font-semibold' : 'text-on-surf
 <a href="<?= $BASE ?>about" class="<?= navcls($ACTIVE==='about') ?> hover:text-primary transition-colors"<?= $ACTIVE === 'about' ? ' aria-current="page"' : '' ?>>About</a>
 </nav>
 <div class="store-header-tools flex items-center gap-2 md:gap-5">
-<a href="<?= $BASE ?>wishlist" aria-label="Wishlist" class="text-on-surface hover:text-primary transition-colors flex items-center"><span class="material-symbols-outlined text-[24px]">favorite</span></a>
-<a href="<?= $BASE ?>history" aria-label="Order History" class="text-on-surface hover:text-primary transition-colors hidden sm:flex items-center"><span class="material-symbols-outlined text-[24px]">history</span></a>
+<a href="<?= $BASE ?>wishlist" aria-label="Wishlist" class="text-on-surface hover:text-primary transition-colors flex items-center"><span class="material-symbols-outlined">favorite</span></a>
+<a href="<?= $BASE ?>history" aria-label="Order History" class="text-on-surface hover:text-primary transition-colors hidden sm:flex items-center"><span class="material-symbols-outlined">history</span></a>
 <button type="button" onclick="Cart.open()" aria-label="Cart" class="relative text-on-surface hover:text-primary transition-colors flex items-center">
-<span class="material-symbols-outlined text-[24px]">shopping_cart</span>
+<span class="material-symbols-outlined">shopping_cart</span>
 <span id="cartBadge" class="hidden absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">0</span>
 </button>
-<a href="<?= htmlspecialchars($gmail) ?>" target="_blank" rel="noopener noreferrer" class="text-on-surface hover:text-primary transition-colors flex items-center" aria-label="Email Garuda Toys (opens Gmail in a new tab)" title="Garuda@gmail.com"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">mail</span></a>
+<a href="<?= htmlspecialchars($gmail) ?>" target="_blank" rel="noopener noreferrer" class="text-on-surface hover:text-primary transition-colors flex items-center gap-2 font-body-md text-sm font-medium" aria-label="Email <?= htmlspecialchars($storeEmail) ?> (opens Gmail in a new tab)" title="<?= htmlspecialchars($storeEmail) ?>">
+<span class="material-symbols-outlined" aria-hidden="true">mail</span>
+<span class="store-header-email-label whitespace-nowrap"><?= htmlspecialchars($storeEmail) ?></span>
+</a>
 </div>
 <?php if($is_logged_in): ?>
 <div class="hidden lg:block font-headline-sm text-[16px] font-bold text-on-surface">Hi, <?= htmlspecialchars(explode(' ', $_SESSION['nama'])[0]) ?>!</div>
