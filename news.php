@@ -102,8 +102,9 @@ if ($a) {
 <?php if ($a): ?>
 <!-- Secondary bar: breadcrumb + reading meta (mirrors the site's existing sub-bar pattern) -->
 <div class="bg-primary-container/10 border-b border-surface-container pt-20">
-<div class="max-w-7xl mx-auto px-gutter py-3 flex flex-wrap items-center justify-between gap-3">
-<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant overflow-x-auto whitespace-nowrap">
+<div class="max-w-7xl mx-auto px-gutter py-3 flex items-start gap-3">
+<div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2 self-center">
+<nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">
 <a class="hover:text-primary transition-colors flex items-center gap-1.5" href="<?= $BASE ?>./"><span class="material-symbols-outlined text-[14px]">home</span><span>Home</span></a>
 <span class="text-outline/60 text-[10px]">/</span>
 <a class="hover:text-primary transition-colors" href="<?= $BASE ?>news">News</a>
@@ -115,6 +116,8 @@ if ($a) {
 <span class="text-outline">•</span>
 <span class="text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-primary">schedule</span><?= readTime($a['konten']) ?> min read</span>
 </div>
+</div>
+<?php include 'partials/news_translate.php'; ?>
 </div>
 </div>
 <?php endif; ?>
@@ -309,7 +312,6 @@ if ($a) {
 </style>
 
 <?php include 'partials/customer_footer.php'; ?>
-<?php include 'partials/news_translate.php'; ?>
 
 <script src="<?= $BASE ?>assets/cart.js?v=3"></script>
 <script>

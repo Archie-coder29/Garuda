@@ -85,12 +85,15 @@ $ACTIVE = 'news';
 
 <div class="w-full max-w-7xl mx-auto px-gutter py-8 md:py-12 flex flex-col gap-space-xl">
 
-<section class="flex flex-col gap-space-sm max-w-4xl">
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between gap-3">
 <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-md text-label-md text-outline">
 <a class="hover:text-primary transition-colors flex items-center gap-1" href="home"><span class="material-symbols-outlined text-[16px]">home</span><span>Home</span></a>
 <span class="text-outline-variant font-normal">/</span>
 <span class="text-primary font-semibold">News</span>
 </nav>
+<?php include 'partials/news_translate.php'; ?>
+</div>
 <div class="inline-flex items-center gap-2 pt-2">
 <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
 <span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Child Development &amp; Wooden Toys</span>
@@ -182,7 +185,6 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 </main>
 
 <?php include 'partials/customer_footer.php'; ?>
-<?php include 'partials/news_translate.php'; ?>
 
 <script src="assets/cart.js?v=3"></script>
 <script>
