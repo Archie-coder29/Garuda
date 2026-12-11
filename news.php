@@ -23,25 +23,6 @@ if ($a) {
     http_response_code(404);
 }
 
-$newsletter = null;
-if ($a) {
-    $_SESSION['newsletter_token'] = $_SESSION['newsletter_token'] ?? bin2hex(random_bytes(32));
-    $newsletterToken = $_SESSION['newsletter_token'];
-    $newsletterPath = $BASE . article_path($a);
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['newsletter_token'])) {
-        require __DIR__ . '/partials/newsletter.php';
-        $error = newsletter_signup($conn, $_POST, $newsletterToken);
-        $_SESSION['newsletter_result'] = [
-            'success' => $error === '',
-            'text' => $error === '' ? 'Thanks for signing up!' : $error,
-        ];
-        header('Location: ' . $newsletterPath . '#newsletter', true, 303);
-        exit;
-    }
-    $newsletter = $_SESSION['newsletter_result'] ?? null;
-    unset($_SESSION['newsletter_result']);
-}
-
 $externalUrl = article_external_url($a['external_url'] ?? '');
 $shareUrl = $a ? ($externalUrl ?: site_url(article_path($a))) : '';
 if ($a && $externalUrl === '') {
@@ -268,24 +249,6 @@ if ($a) {
 
     <!-- Produk & artikel terkait (AI) -->
     <?php $REL_TYPE = 'article'; $REL_ID = (int) $a['id']; include 'partials/related_sidebar.php'; ?>
-
-    <!-- Newsletter -->
-    <div id="newsletter" class="bg-primary-container/15 rounded-2xl p-6 border border-primary-container/30">
-        <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-            <span class="material-symbols-outlined text-primary text-[18px]">mail</span>
-        </div>
-        <h3 class="font-label-lg font-bold text-on-surface mb-1">Garuda Parenting Club</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mb-4">Sign up to hear from Garuda Toys about play guides and store updates.</p>
-        <?php if ($newsletter): ?>
-            <p role="status" class="mb-3 font-body-sm <?= $newsletter['success'] ? 'text-primary' : 'text-error' ?>"><?= htmlspecialchars($newsletter['text']) ?></p>
-        <?php endif; ?>
-        <form class="flex flex-col gap-2.5" method="post" action="<?= htmlspecialchars($newsletterPath) ?>">
-            <input type="hidden" name="newsletter_token" value="<?= htmlspecialchars($newsletterToken) ?>">
-            <label class="sr-only" for="newsletter-email">Email address</label>
-            <input class="w-full font-body-sm text-body-sm px-4 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary-container" id="newsletter-email" name="newsletter_email" autocomplete="email" placeholder="Enter your email..." maxlength="254" required type="email">
-            <button class="w-full py-2.5 px-4 bg-primary hover:bg-primary-container hover:text-on-primary-container text-on-primary font-label-sm text-label-sm font-bold rounded-xl transition-all" type="submit">Join Now</button>
-        </form>
-    </div>
 
 </div>
 </aside>
