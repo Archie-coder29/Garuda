@@ -100,6 +100,7 @@ $META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how t
 $BASE = '';
 $ACTIVE = 'news';
 $USE_STORE_VIDEOS = true;
+$toyCarProductPath = store_toy_car_product_path($conn);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -217,7 +218,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
     <h2 id="video-hub-heading" class="store-video-heading">Video Hub</h2>
     <?php render_store_video_card('screen-free-play', [
         [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'],
-        ['product/1-diecast-mobil-balap', 'View a toy race car'],
+        [$toyCarProductPath ?? 'shop', $toyCarProductPath ? 'View a toy car' : 'Explore the toy collection'],
     ]); ?>
 </section>
 

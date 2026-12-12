@@ -23,6 +23,17 @@ const STORE_VIDEOS = [
     ],
 ];
 
+function store_toy_car_product_path(mysqli $conn): ?string {
+    $result = $conn->query("SELECT id, nama_produk FROM products
+        WHERE LOWER(nama_produk) REGEXP 'mobil balap|sports car|race car|toy car|spinning car|remote control jeep|remote control cargo truck'
+        ORDER BY (stok > 0) DESC,
+            CASE WHEN LOWER(nama_produk) REGEXP 'mobil balap|sports car|race car|toy car|spinning car' THEN 0
+                 WHEN LOWER(nama_produk) LIKE '%jeep%' THEN 1 ELSE 2 END,
+            id DESC LIMIT 1");
+    $product = $result ? $result->fetch_assoc() : null;
+    return $product ? product_path($product) : null;
+}
+
 function store_animal_jumping_product_path(mysqli $conn): ?string {
     $result = $conn->query("SELECT id, nama_produk FROM products
         WHERE LOWER(nama_produk) LIKE '%animal jumping%'
