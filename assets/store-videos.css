@@ -259,3 +259,10 @@
     .store-video-feature--screen-free-play, .store-video-feature--paired { grid-template-columns: minmax(0, 1fr); padding: 1.4rem 1rem 1rem; }
     .store-video-feature--paired .store-video-feature-media { width: min(100%, 18.5rem); justify-self: center; }
 }
+
+@media (width < 36rem) {
+    .store-video-feature--garuda-launch {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.4rem 1rem 1rem;
+    }
+}

@@ -78,10 +78,6 @@ $collections = [
 
 <main class="w-full bg-background min-h-screen store-header-offset">
 
-<div class="store-video-top">
-    <?php render_store_video_feature('garuda-launch', [['shop', 'Explore the toy collection']]); ?>
-</div>
-
 <!-- HERO -->
 <section class="home-carousel" aria-label="Featured at Garuda Toys" aria-roledescription="carousel" data-home-carousel>
   <div class="home-carousel-window">
@@ -132,23 +128,9 @@ $collections = [
   </div>
 </section>
 
-<section id="first-purchase" class="home-store-section" aria-labelledby="first-purchase-title">
-  <div class="home-promo" data-home-reveal>
-    <div class="home-promo-copy">
-      <h2 id="first-purchase-title">First Purchase Discount 50%</h2>
-      <p>Get 50% off your first Garuda Toys order. The discount applies to all educational toy collections.</p>
-      <a href="shop" class="home-slide-link">Shop the collection <span aria-hidden="true">&rarr;</span></a>
-    </div>
-    <div class="home-promo-photo">
-      <img src="Images/home-promo-first-purchase.webp" width="1040" height="580" alt="Parent and child browsing wooden toys" loading="lazy" decoding="async">
-      <span class="home-promo-ribbon" aria-hidden="true">50% OFF</span>
-      <div class="home-holiday-garland home-holiday-garland-compact" aria-hidden="true">
-        <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
-        <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
-      </div>
-    </div>
-  </div>
-</section>
+<div id="first-purchase" class="home-store-section" data-home-reveal>
+  <?php render_store_video_feature('garuda-launch', [['shop', 'Shop the collection']]); ?>
+</div>
 
 <!-- FEATURED PRODUCTS -->
 <section id="featured-toys" class="home-store-section" aria-labelledby="featured-toys-title">

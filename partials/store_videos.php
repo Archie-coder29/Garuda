@@ -3,11 +3,12 @@
 const STORE_VIDEOS = [
     'garuda-launch' => [
         'title' => ['Garuda Toys', 'Website Launch'],
-        'label' => 'Holiday Edition',
+        'feature_title' => ['50% Off', 'Your First Purchase'],
+        'label' => 'Garuda Toys Website Launch',
         'caption' => 'Launch recap',
         'runtime' => '0:19',
         'poster_alt' => 'Garuda Toys website launch poster on a black gate',
-        'description' => 'A look back at how we announced the launch of the Garuda Toys website.',
+        'description' => 'Enjoy the discount across all our educational toy collections on your first Garuda Toys order.',
     ],
     'building-blocks' => [
         'title' => ['Building Blocks', 'Up Close'],
