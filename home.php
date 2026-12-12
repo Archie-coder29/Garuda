@@ -78,6 +78,10 @@ $collections = [
 
 <main class="w-full bg-background min-h-screen store-header-offset">
 
+<div class="store-video-top">
+    <?php render_store_video_feature('garuda-launch', [['shop', 'Explore the toy collection']]); ?>
+</div>
+
 <!-- HERO -->
 <section class="home-carousel" aria-label="Featured at Garuda Toys" aria-roledescription="carousel" data-home-carousel>
   <div class="home-carousel-window">
@@ -142,19 +146,6 @@ $collections = [
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="garuda-launch-video" class="home-store-section store-video-section" aria-labelledby="garuda-launch-heading">
-  <div class="store-video-feature">
-    <div class="store-video-feature-copy">
-      <h2 id="garuda-launch-heading">Garuda Toys <span>Website Launch</span></h2>
-      <p class="store-video-copy"><?= htmlspecialchars(STORE_VIDEOS['garuda-launch']['description']) ?></p>
-      <a class="store-video-feature-cta" href="shop">Explore the toy collection <span aria-hidden="true">&rarr;</span></a>
-    </div>
-    <div class="store-video-feature-media">
-      <?php render_store_video('garuda-launch'); ?>
     </div>
   </div>
 </section>

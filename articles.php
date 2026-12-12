@@ -113,6 +113,12 @@ $toyCarProductPath = store_toy_car_product_path($conn);
 <?php include 'partials/customer_header.php'; ?>
 
 <main class="w-full bg-background min-h-screen store-header-offset">
+<div id="video-hub" class="store-video-top store-video-section">
+    <?php render_store_video_feature('screen-free-play', [
+        [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'],
+        [$toyCarProductPath ?? 'shop', $toyCarProductPath ? 'View a toy car' : 'Explore the toy collection'],
+    ]); ?>
+</div>
 <div class="flex flex-col w-full">
 <div class="relative w-full overflow-hidden">
 <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[840px] h-[340px] bg-gradient-to-b from-primary-container/15 via-primary-fixed/20 to-transparent blur-3xl pointer-events-none -z-10"></div>
@@ -141,7 +147,6 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]" aria-hidden="true">search</span>
 <input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search by keyword or topic..." aria-label="Search news by keyword or topic" type="search">
 </div>
-<a class="self-start text-primary font-label-lg font-semibold underline" href="#video-hub">Watch a screen-free play idea</a>
 </section>
 
 <?php if ($featured): $featuredImage = catalog_image_path($featured['gambar'] ?? null); ?>
@@ -214,14 +219,6 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 
 <div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant" role="status">No news matches your search.</div>
 
-<section id="video-hub" class="store-video-section" aria-labelledby="video-hub-heading">
-    <h2 id="video-hub-heading" class="store-video-heading">Video Hub</h2>
-    <?php render_store_video_card('screen-free-play', [
-        [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'],
-        [$toyCarProductPath ?? 'shop', $toyCarProductPath ? 'View a toy car' : 'Explore the toy collection'],
-    ]); ?>
-</section>
-
 </div>
 </div>
 </div>
@@ -234,6 +231,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 const newsSearch = document.getElementById('newsSearch');
 const articlesGrid = document.getElementById('articlesGrid');
 const newsEmpty = document.getElementById('newsEmpty');
+const newsVideo = document.getElementById('video-hub');
 const normalizeSearchText = value => value.toLowerCase().normalize('NFKD')
   .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const searchableArticles = Array.from(document.querySelectorAll('[data-news-search]'), element => ({
@@ -253,6 +251,8 @@ function filterNews() {
   }
   articlesGrid.style.display = terms.length && !gridHasMatch ? 'none' : '';
   newsEmpty.classList.toggle('hidden', terms.length === 0 || hasMatch);
+  newsVideo.hidden = terms.length > 0;
+  if (newsVideo.hidden) newsVideo.querySelector('video')?.pause();
 }
 
 newsSearch.addEventListener('input', filterNews);

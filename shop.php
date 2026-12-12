@@ -39,9 +39,10 @@ $META_DESC = 'Shop educational toys by age or skill. Explore wooden toys, play s
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, age-appropriate toys for children, Indonesian handcrafted toys, SNI certified toys';
 $BASE = '';
 $ACTIVE = 'shop';
-$USE_STORE_VIDEOS = true;
-$showAnimalJumping = $active_filters_count === 0;
-if ($showAnimalJumping) {
+$USE_STORE_VIDEOS = $active_filters_count === 0;
+if ($USE_STORE_VIDEOS) {
+    $buildingBlocksProduct = array_column($products_data, null, 'id')[2] ?? null;
+    $buildingBlocksHref = $buildingBlocksProduct ? product_path($buildingBlocksProduct) : '#productCatalogContainer';
     $animalJumpingProductPath = store_animal_jumping_product_path($conn);
     if ($animalJumpingProductPath !== null) {
         $animalJumpingHref = $animalJumpingProductPath;
@@ -69,19 +70,12 @@ if ($showAnimalJumping) {
 <?php include 'partials/customer_header.php'; ?>
 
 <main class="w-full bg-background min-h-screen store-header-offset pb-12">
-<?php if ($showAnimalJumping): ?>
-<section id="animal-jumping-video" class="max-w-7xl mx-auto px-4 md:px-gutter py-4 md:py-6 store-video-section" aria-labelledby="animal-jumping-heading">
-    <div class="store-video-feature store-video-feature--animal">
-        <div class="store-video-feature-copy">
-            <h2 id="animal-jumping-heading">Animal <span>Jumping</span></h2>
-            <p class="store-video-copy">Watch the green and pink bouncers in action.</p>
-            <a class="store-video-feature-cta" href="<?= htmlspecialchars($animalJumpingHref) ?>"><?= htmlspecialchars($animalJumpingLabel) ?> <span aria-hidden="true">&rarr;</span></a>
-        </div>
-        <div class="store-video-feature-media">
-            <?php render_store_video('animal-jumping'); ?>
-        </div>
-    </div>
-</section>
+<?php if ($USE_STORE_VIDEOS): ?>
+<div id="toy-demos" class="store-video-top store-video-section">
+    <?php render_store_video_feature('animal-jumping', [[$animalJumpingHref, $animalJumpingLabel]], [
+        'building-blocks' => $buildingBlocksHref,
+    ]); ?>
+</div>
 <?php endif; ?>
 
 <div class="flex flex-col w-full">
@@ -278,9 +272,8 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 </form>
 </section>
 
-<div class="flex items-center justify-between gap-3">
-<span class="hidden md:inline font-label-sm text-label-sm text-on-surface-variant">Showing <strong class="text-on-surface font-semibold"><?= $total_produk ?></strong> products</span>
-<a class="text-primary font-label-lg font-semibold underline" href="#toy-demos">Watch toy demos</a>
+<div class="hidden md:flex items-center justify-between gap-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Showing <strong class="text-on-surface font-semibold"><?= $total_produk ?></strong> products</span>
 </div>
 
 <!-- =========================================================
@@ -300,11 +293,6 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 <p class="font-body-md">No products match your filters.</p>
 </div>
 <?php endif; ?>
-</section>
-
-<section id="toy-demos" class="store-video-section" aria-labelledby="toy-demos-heading">
-    <h2 id="toy-demos-heading" class="store-video-heading">Watch the Toys in Action</h2>
-    <?php render_store_video_card('building-blocks', [['product/2-balok-susun-edukatif', 'View building blocks']]); ?>
 </section>
 
 <!-- Mobile Educational Trust & Brand Heritage Card (< md) -->

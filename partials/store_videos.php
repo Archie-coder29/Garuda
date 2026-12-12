@@ -2,24 +2,34 @@
 
 const STORE_VIDEOS = [
     'garuda-launch' => [
-        'title' => 'Garuda Toys Website Launch',
+        'title' => ['Garuda Toys', 'Website Launch'],
+        'label' => 'Holiday Edition',
+        'caption' => 'Launch recap',
+        'runtime' => '0:19',
         'poster_alt' => 'Garuda Toys website launch poster on a black gate',
         'description' => 'A look back at how we announced the launch of the Garuda Toys website.',
     ],
     'building-blocks' => [
-        'title' => 'A Closer Look at Building Blocks',
+        'title' => ['Building Blocks', 'Up Close'],
+        'caption' => 'Building Blocks',
+        'runtime' => '0:17',
         'poster_alt' => 'Colorful building blocks scattered across a tiled floor',
-        'description' => 'See the colorful pieces up close before exploring the toy collection.',
     ],
     'screen-free-play' => [
-        'title' => 'Screen-Free Play with a Toy Car',
+        'title' => ['Screen-Free Play', 'with a Toy Car'],
+        'label' => 'Parenting Guide',
+        'caption' => 'Play idea',
+        'runtime' => '0:14',
         'poster_alt' => 'Green toy sports car on a smooth floor',
         'description' => 'Watch a toy car in action for a simple play idea away from the screen.',
     ],
     'animal-jumping' => [
-        'title' => 'Animal Jumping in Action',
+        'title' => ['Animal', 'Jumping'],
+        'label' => 'Holiday Spotlight',
+        'caption' => 'Toy demo',
+        'runtime' => '0:34',
         'poster_alt' => 'Presenter standing beside green and pink animal bouncers',
-        'description' => 'See the green and pink animal bouncers and how they move during play.',
+        'description' => 'Watch the green and pink bouncers in action.',
     ],
 ];
 
@@ -50,40 +60,62 @@ function store_playtime_article_path(mysqli $conn): ?string {
     return $article ? article_path($article) : null;
 }
 
-function render_store_video(string $key): void {
+function render_store_video_frame(string $key, ?string $href = null): void {
     $video = STORE_VIDEOS[$key];
-    $id = 'store-player-' . $key;
+    $title = implode(' ', $video['title']);
+    $playerId = 'store-player-' . $key;
     $asset = 'assets/videos/' . $key;
     ?>
-    <div class="store-video-media">
-        <video id="<?= htmlspecialchars($id) ?>" class="store-video-player" controls playsinline preload="none"
-            poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($video['title']) ?>">
-            <source src="<?= htmlspecialchars($asset . '.mp4') ?>" type="video/mp4">
-            This browser does not support video playback.
-        </video>
-        <button class="store-video-preview" type="button" aria-controls="<?= htmlspecialchars($id) ?>"
-            aria-label="Play <?= htmlspecialchars($video['title']) ?>" data-store-video-preview hidden>
-            <img src="<?= htmlspecialchars($asset . '.jpg') ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" loading="lazy" decoding="async">
-            <span class="store-video-play" aria-hidden="true"></span>
-        </button>
-    </div>
+    <figure class="store-video-frame">
+        <div class="store-video-media">
+            <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" controls playsinline preload="none"
+                poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($title) ?>">
+                <source src="<?= htmlspecialchars($asset . '.mp4') ?>" type="video/mp4">
+                This browser does not support video playback.
+            </video>
+            <button class="store-video-preview" type="button" aria-controls="<?= htmlspecialchars($playerId) ?>"
+                aria-label="Play <?= htmlspecialchars($title) ?>" data-store-video-preview hidden>
+                <img src="<?= htmlspecialchars($asset . '.jpg') ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" decoding="async">
+                <span class="store-video-play" aria-hidden="true"></span>
+            </button>
+        </div>
+        <figcaption class="store-video-caption">
+            <?php if ($href !== null): ?>
+            <a href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($video['caption']) ?></a>
+            <?php else: ?>
+            <span><?= htmlspecialchars($video['caption']) ?></span>
+            <?php endif; ?>
+            <span><?= htmlspecialchars($video['runtime']) ?></span>
+        </figcaption>
+    </figure>
     <?php
 }
 
-function render_store_video_card(string $key, array $links): void {
+function render_store_video_feature(string $key, array $links, array $companions = []): void {
     $video = STORE_VIDEOS[$key];
+    $headingId = $key . '-heading';
     ?>
-    <figure id="<?= htmlspecialchars($key) ?>-video" class="store-video-section store-video-card">
-        <?php render_store_video($key); ?>
-        <figcaption>
-            <h3><?= htmlspecialchars($video['title']) ?></h3>
+    <section id="<?= htmlspecialchars($key) ?>-video" class="store-video-section store-video-feature store-video-feature--<?= htmlspecialchars($key) ?><?= $companions ? ' store-video-feature--paired' : '' ?>" aria-labelledby="<?= htmlspecialchars($headingId) ?>">
+        <span class="store-video-garland" aria-hidden="true"></span>
+        <span class="store-video-garland store-video-garland--right" aria-hidden="true"></span>
+        <div class="store-video-feature-copy">
+            <p class="store-video-label"><?= htmlspecialchars($video['label']) ?></p>
+            <h2 id="<?= htmlspecialchars($headingId) ?>"><?= htmlspecialchars($video['title'][0]) ?> <span><?= htmlspecialchars($video['title'][1]) ?></span></h2>
             <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
             <div class="store-video-links">
                 <?php foreach ($links as [$href, $linkLabel]): ?>
                 <a class="store-video-link" href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($linkLabel) ?> <span aria-hidden="true">&rarr;</span></a>
                 <?php endforeach; ?>
             </div>
-        </figcaption>
-    </figure>
+        </div>
+        <div class="store-video-feature-media">
+            <?php render_store_video_frame($key); ?>
+            <?php foreach ($companions as $companionKey => $href): ?>
+            <div id="<?= htmlspecialchars($companionKey) ?>-video" class="store-video-section store-video-companion">
+                <?php render_store_video_frame($companionKey, $href); ?>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
     <?php
 }
