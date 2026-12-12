@@ -42,8 +42,7 @@ $ACTIVE = 'shop';
 $USE_STORE_VIDEOS = $active_filters_count === 0;
 if ($USE_STORE_VIDEOS) {
     $buildingBlocksProduct = array_column($products_data, null, 'id')[2] ?? null;
-    $buildingBlocksHref = $buildingBlocksProduct ? product_path($buildingBlocksProduct) : '#productCatalogContainer';
-    $buildingBlocksLabel = $buildingBlocksProduct ? 'Building Blocks' : 'Explore the toy collection';
+    $buildingBlocksLinks = $buildingBlocksProduct ? [[product_path($buildingBlocksProduct), 'View Building Blocks']] : [];
     $animalJumpingProductPath = store_animal_jumping_product_path($conn);
     if ($animalJumpingProductPath !== null) {
         $animalJumpingHref = $animalJumpingProductPath;
@@ -73,9 +72,7 @@ if ($USE_STORE_VIDEOS) {
 <main class="w-full bg-background min-h-screen store-header-offset pb-12">
 <?php if ($USE_STORE_VIDEOS): ?>
 <div id="toy-demos" class="store-video-top store-video-section">
-    <?php render_store_video_feature('animal-jumping', [$animalJumpingHref, $animalJumpingLabel], companions: [
-        'building-blocks' => [$buildingBlocksHref, $buildingBlocksLabel],
-    ]); ?>
+    <?php render_store_video_feature('animal-jumping', [$animalJumpingHref, $animalJumpingLabel], $buildingBlocksLinks, ['building-blocks']); ?>
 </div>
 <?php endif; ?>
 

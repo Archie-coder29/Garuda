@@ -5,19 +5,16 @@ const STORE_VIDEOS = [
         'title' => ['Garuda Toys', 'Website Launch'],
         'feature_title' => ['50% Off', 'Your First Purchase'],
         'label' => 'Garuda Toys Website Launch',
-        'runtime' => '0:19',
         'poster_alt' => 'Garuda Toys website launch poster on a black gate',
         'description' => 'Enjoy the discount across all our educational toy collections on your first Garuda Toys order.',
     ],
     'building-blocks' => [
         'title' => ['Building Blocks', 'Up Close'],
-        'runtime' => '0:17',
         'poster_alt' => 'Colorful building blocks scattered across a tiled floor',
     ],
     'screen-free-play' => [
         'title' => ['Screen-Free Play', 'with a Toy Car'],
         'label' => 'Parenting Guide',
-        'runtime' => '0:14',
         'poster_alt' => 'Green toy sports car on a smooth floor',
         'description' => 'Watch a toy car in action for a simple play idea away from the screen.',
     ],
@@ -25,7 +22,6 @@ const STORE_VIDEOS = [
         'title' => ['Animal', 'Jumping'],
         'feature_title' => ['Animal Jumping', '& Building Blocks'],
         'label' => 'Holiday Spotlight',
-        'runtime' => '0:34',
         'poster_alt' => 'Presenter standing beside green and pink animal bouncers',
         'description' => 'Watch the animal bouncers in action and get a closer look at the colorful building blocks.',
     ],
@@ -58,9 +54,8 @@ function store_playtime_article_path(mysqli $conn): ?string {
     return $article ? article_path($article) : null;
 }
 
-function render_store_video_frame(string $key, array $link): void {
+function render_store_video_frame(string $key): void {
     $video = STORE_VIDEOS[$key];
-    [$href, $label] = $link;
     $title = implode(' ', $video['title']);
     $playerId = 'store-player-' . $key;
     $asset = 'assets/videos/' . $key;
@@ -68,7 +63,7 @@ function render_store_video_frame(string $key, array $link): void {
     ?>
     <figure class="store-video-frame">
         <div class="store-video-media">
-            <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" controls muted loop playsinline preload="none"
+            <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" muted loop playsinline preload="none" tabindex="-1"
                 poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($title) ?>">
                 <source src="<?= htmlspecialchars($videoFile) ?>?v=<?= filemtime(__DIR__ . '/../' . $videoFile) ?>" type="video/mp4">
                 This browser does not support video playback.
@@ -79,10 +74,6 @@ function render_store_video_frame(string $key, array $link): void {
                 <span class="store-video-play" aria-hidden="true"></span>
             </button>
         </div>
-        <figcaption class="store-video-caption">
-            <a href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($label) ?></a>
-            <span><?= htmlspecialchars($video['runtime']) ?></span>
-        </figcaption>
     </figure>
     <?php
 }
@@ -106,10 +97,10 @@ function render_store_video_feature(string $key, array $primaryLink, array $seco
             </div>
         </div>
         <div class="store-video-feature-media">
-            <?php render_store_video_frame($key, $primaryLink); ?>
-            <?php foreach ($companions as $companionKey => $link): ?>
+            <?php render_store_video_frame($key); ?>
+            <?php foreach ($companions as $companionKey): ?>
             <div id="<?= htmlspecialchars($companionKey) ?>-video" class="store-video-section store-video-companion">
-                <?php render_store_video_frame($companionKey, $link); ?>
+                <?php render_store_video_frame($companionKey); ?>
             </div>
             <?php endforeach; ?>
         </div>
