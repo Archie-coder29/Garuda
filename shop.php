@@ -40,14 +40,17 @@ $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic woo
 $BASE = '';
 $ACTIVE = 'shop';
 $USE_STORE_VIDEOS = true;
-$animalJumpingProductPath = store_animal_jumping_product_path($conn);
-if ($animalJumpingProductPath !== null) {
-    $animalJumpingHref = $animalJumpingProductPath;
-    $animalJumpingLabel = 'View Animal Jumping';
-} else {
-    $playtimeVideoArticle = store_playtime_article_path($conn);
-    $animalJumpingHref = $playtimeVideoArticle ?? '#productCatalogContainer';
-    $animalJumpingLabel = $playtimeVideoArticle ? 'Read about play and social skills' : 'Explore the toy collection';
+$showAnimalJumping = $active_filters_count === 0;
+if ($showAnimalJumping) {
+    $animalJumpingProductPath = store_animal_jumping_product_path($conn);
+    if ($animalJumpingProductPath !== null) {
+        $animalJumpingHref = $animalJumpingProductPath;
+        $animalJumpingLabel = 'View Animal Jumping';
+    } else {
+        $playtimeVideoArticle = store_playtime_article_path($conn);
+        $animalJumpingHref = $playtimeVideoArticle ?? '#productCatalogContainer';
+        $animalJumpingLabel = $playtimeVideoArticle ? 'Read about play and social skills' : 'Explore the toy collection';
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -66,6 +69,21 @@ if ($animalJumpingProductPath !== null) {
 <?php include 'partials/customer_header.php'; ?>
 
 <main class="w-full bg-background min-h-screen store-header-offset pb-12">
+<?php if ($showAnimalJumping): ?>
+<section id="animal-jumping-video" class="max-w-7xl mx-auto px-4 md:px-gutter py-4 md:py-6 store-video-section" aria-labelledby="animal-jumping-heading">
+    <div class="store-video-feature store-video-feature--animal">
+        <div class="store-video-feature-copy">
+            <h2 id="animal-jumping-heading">Animal <span>Jumping</span></h2>
+            <p class="store-video-copy">Watch the green and pink bouncers in action.</p>
+            <a class="store-video-feature-cta" href="<?= htmlspecialchars($animalJumpingHref) ?>"><?= htmlspecialchars($animalJumpingLabel) ?> <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="store-video-feature-media">
+            <?php render_store_video('animal-jumping'); ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <div class="flex flex-col w-full">
 <div class="relative w-full md:overflow-hidden">
 <div class="hidden md:block absolute -top-24 right-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -289,7 +307,6 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
     <div class="store-video-grid">
         <?php render_store_video_card('building-blocks', 'product/2-balok-susun-edukatif', 'View building blocks'); ?>
         <?php render_store_video_card('screen-free-play', 'product/1-diecast-mobil-balap', 'See a toy race car'); ?>
-        <?php render_store_video_card('animal-jumping', $animalJumpingHref, $animalJumpingLabel); ?>
     </div>
 </section>
 
