@@ -132,17 +132,14 @@
 
 .store-video-copy { color: #4f453b; }
 .store-video-link { display: inline-block; margin-top: .875rem; color: #7a582f; font-weight: 600; text-decoration: underline; }
-.store-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.store-video-news .store-video-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.store-video-news figcaption { justify-content: center; padding: clamp(1rem, 3vw, 2rem); }
-.store-video-news .store-video-link { margin-top: .25rem; }
+.store-video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .store-video-card figcaption { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
 .store-video-card h3 { font-size: 1.125rem; font-weight: 600; }
 .store-video-card figcaption p { margin: .375rem 0 0; }
 .store-video-card .store-video-link { align-self: flex-start; margin-top: auto; padding-top: .875rem; }
 
 @media (width < 48rem) {
-    .store-video-grid, .store-video-feature, .store-video-news .store-video-card { grid-template-columns: minmax(0, 1fr); }
+    .store-video-grid, .store-video-feature { grid-template-columns: minmax(0, 1fr); }
     .store-video-feature { background: radial-gradient(ellipse at 50% 88%, #845439, #523322 44%, #302119 77%); }
     .store-video-feature .store-video-media { width: min(100%, 11.25rem); }
     #animal-jumping-video .store-video-player { aspect-ratio: 4 / 3; }

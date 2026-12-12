@@ -23,15 +23,12 @@ const STORE_VIDEOS = [
     ],
 ];
 
-function store_video_article_links(mysqli $conn): array {
+function store_playtime_article_path(mysqli $conn): ?string {
     $result = $conn->query("SELECT id, slug FROM articles
         WHERE LOWER(status) = 'published' AND (external_url IS NULL OR TRIM(external_url) = '')
-        AND slug IN ('reduce-screen-time-for-kids', 'impact-of-gadget-use-on-early-childhood', 'playtime-social-communication-skills')");
-    $links = [];
-    while ($result && ($article = $result->fetch_assoc())) {
-        $links[strtolower($article['slug'])] = article_path($article);
-    }
-    return $links;
+        AND slug = 'playtime-social-communication-skills' ORDER BY id LIMIT 1");
+    $article = $result ? $result->fetch_assoc() : null;
+    return $article ? article_path($article) : null;
 }
 
 function render_store_video(string $key): void {

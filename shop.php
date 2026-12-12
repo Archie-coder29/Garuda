@@ -40,8 +40,7 @@ $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic woo
 $BASE = '';
 $ACTIVE = 'shop';
 $USE_STORE_VIDEOS = true;
-$videoArticles = store_video_article_links($conn);
-$playtimeVideoArticle = $videoArticles['playtime-social-communication-skills'] ?? null;
+$playtimeVideoArticle = store_playtime_article_path($conn);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -281,6 +280,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
     <h2 id="toy-demos-heading" class="store-video-heading">Watch the Toys in Action</h2>
     <div class="store-video-grid">
         <?php render_store_video_card('building-blocks', 'product/2-balok-susun-edukatif', 'View building blocks'); ?>
+        <?php render_store_video_card('screen-free-play', 'product/1-diecast-mobil-balap', 'See a toy race car'); ?>
         <?php render_store_video_card('animal-jumping', $playtimeVideoArticle ?? '#productCatalogContainer', $playtimeVideoArticle ? 'Read about play and social skills' : 'Explore the toy collection'); ?>
     </div>
 </section>
