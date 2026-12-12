@@ -64,12 +64,13 @@ function render_store_video_frame(string $key, array $link): void {
     $title = implode(' ', $video['title']);
     $playerId = 'store-player-' . $key;
     $asset = 'assets/videos/' . $key;
+    $videoFile = $asset . '.mp4';
     ?>
     <figure class="store-video-frame">
         <div class="store-video-media">
-            <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" controls playsinline preload="none"
+            <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" controls muted loop playsinline preload="none"
                 poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($title) ?>">
-                <source src="<?= htmlspecialchars($asset . '.mp4') ?>" type="video/mp4">
+                <source src="<?= htmlspecialchars($videoFile) ?>?v=<?= filemtime(__DIR__ . '/../' . $videoFile) ?>" type="video/mp4">
                 This browser does not support video playback.
             </video>
             <button class="store-video-preview" type="button" aria-controls="<?= htmlspecialchars($playerId) ?>"
