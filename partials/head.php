@@ -58,7 +58,7 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <?php if (!empty($USE_HOME_STYLES)): ?>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=add,arrow_forward,close,delete,favorite,history,mail,remove,remove_shopping_cart,shopping_cart,shopping_cart_checkout,toys,verified" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;icon_names=add,arrow_forward,close,delete,favorite,history,mail,remove,remove_shopping_cart,shopping_cart,shopping_cart_checkout,toys,verified,volume_off,volume_up" rel="stylesheet">
 <?php else: ?>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <?php endif; ?>

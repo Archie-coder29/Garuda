@@ -11,6 +11,10 @@ const STORE_VIDEOS = [
     'building-blocks' => [
         'title' => ['Building Blocks', 'Up Close'],
         'poster_alt' => 'Colorful building blocks scattered across a tiled floor',
+        'frame_crops' => [
+            ['start' => 0, 'left' => 222, 'width' => 202],
+            ['start' => 3.083333, 'left' => 80, 'width' => 480],
+        ],
     ],
     'screen-free-play' => [
         'title' => ['Screen-Free Play', 'with a Toy Car'],
@@ -64,7 +68,7 @@ function render_store_video_frame(string $key): void {
     [$posterWidth, $posterHeight] = getimagesize(__DIR__ . '/../' . $posterFile) ?: [16, 9];
     ?>
     <figure class="store-video-frame">
-        <div class="store-video-media">
+        <div class="store-video-media"<?php if (!empty($video['frame_crops'])): ?> data-store-video-crops="<?= htmlspecialchars(json_encode($video['frame_crops'])) ?>"<?php endif; ?>>
             <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" muted loop playsinline preload="none" tabindex="-1"
                 width="<?= $posterWidth ?>" height="<?= $posterHeight ?>"
                 poster="<?= htmlspecialchars($posterFile) ?>" aria-label="<?= htmlspecialchars($title) ?>">
@@ -75,6 +79,10 @@ function render_store_video_frame(string $key): void {
                 aria-label="Play <?= htmlspecialchars($title) ?>" data-store-video-preview hidden>
                 <img src="<?= htmlspecialchars($posterFile) ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" decoding="async">
                 <span class="store-video-play" aria-hidden="true"></span>
+            </button>
+            <button class="store-video-sound" type="button" aria-controls="<?= htmlspecialchars($playerId) ?>"
+                aria-label="Sound for <?= htmlspecialchars($title) ?>" aria-pressed="false" data-store-video-sound hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">volume_off</span>
             </button>
         </div>
     </figure>
