@@ -25,11 +25,12 @@ const STORE_VIDEOS = [
     ],
     'animal-jumping' => [
         'title' => ['Animal', 'Jumping'],
+        'feature_title' => ['Animal Jumping', '& Building Blocks'],
         'label' => 'Holiday Spotlight',
-        'caption' => 'Toy demo',
+        'caption' => 'Animal Jumping',
         'runtime' => '0:34',
         'poster_alt' => 'Presenter standing beside green and pink animal bouncers',
-        'description' => 'Watch the green and pink bouncers in action.',
+        'description' => 'Watch the animal bouncers in action and get a closer look at the colorful building blocks.',
     ],
 ];
 
@@ -93,6 +94,7 @@ function render_store_video_frame(string $key, ?string $href = null): void {
 
 function render_store_video_feature(string $key, array $links, array $companions = []): void {
     $video = STORE_VIDEOS[$key];
+    $featureTitle = $video['feature_title'] ?? $video['title'];
     $headingId = $key . '-heading';
     ?>
     <section id="<?= htmlspecialchars($key) ?>-video" class="store-video-section store-video-feature store-video-feature--<?= htmlspecialchars($key) ?><?= $companions ? ' store-video-feature--paired' : '' ?>" aria-labelledby="<?= htmlspecialchars($headingId) ?>">
@@ -100,7 +102,7 @@ function render_store_video_feature(string $key, array $links, array $companions
         <span class="store-video-garland store-video-garland--right" aria-hidden="true"></span>
         <div class="store-video-feature-copy">
             <p class="store-video-label"><?= htmlspecialchars($video['label']) ?></p>
-            <h2 id="<?= htmlspecialchars($headingId) ?>"><?= htmlspecialchars($video['title'][0]) ?> <span><?= htmlspecialchars($video['title'][1]) ?></span></h2>
+            <h2 id="<?= htmlspecialchars($headingId) ?>"><?= htmlspecialchars($featureTitle[0]) ?> <span><?= htmlspecialchars($featureTitle[1]) ?></span></h2>
             <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
             <div class="store-video-links">
                 <?php foreach ($links as [$href, $linkLabel]): ?>

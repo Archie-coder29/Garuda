@@ -228,11 +228,12 @@
 .store-video-preview:hover .store-video-play { background: var(--feature-accent); }
 
 .store-video-feature--paired { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.store-video-feature--paired .store-video-feature-copy h2 { font-size: clamp(2.125rem, 4.4vw, 3.5rem); }
 .store-video-feature--paired .store-video-feature-media {
-    width: min(100%, 19rem);
+    width: min(100%, 23rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    justify-self: center;
+    justify-self: end;
     gap: clamp(.45rem, 1.2vw, .8rem);
 }
 
@@ -246,7 +247,7 @@
         gap: .8rem;
         padding: 1.25rem .9rem;
     }
-    .store-video-feature-copy h2 { font-size: clamp(1.575rem, 6.4vw, 2.75rem); }
+    .store-video-feature-copy h2, .store-video-feature--paired .store-video-feature-copy h2 { font-size: clamp(1.575rem, 6.4vw, 2.75rem); }
     .store-video-label { margin-bottom: .55rem; font-size: .55rem; }
     .store-video-copy { margin-top: .55rem; font-size: .85rem; }
     .store-video-links { gap: .45rem; margin-top: .875rem; }
@@ -256,5 +257,5 @@
     .store-video-caption { padding-top: .3rem; font-size: .65rem; }
     .store-video-feature--garuda-launch { --poster-width: 9rem; }
     .store-video-feature--screen-free-play, .store-video-feature--paired { grid-template-columns: minmax(0, 1fr); padding: 1.4rem 1rem 1rem; }
-    .store-video-feature--paired .store-video-feature-media { width: min(100%, 16rem); }
+    .store-video-feature--paired .store-video-feature-media { width: min(100%, 18.5rem); justify-self: center; }
 }
