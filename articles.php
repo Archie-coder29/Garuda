@@ -223,12 +223,12 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
             <span class="store-video-hub-title"><?= htmlspecialchars($video['title']) ?></span>
         </div>
         <?php continue; endif; ?>
-        <a class="store-video-hub-card" href="<?= htmlspecialchars($video['target']) ?>">
+        <a class="store-video-hub-card" href="<?= htmlspecialchars($video['target']) ?>" aria-labelledby="video-title-<?= htmlspecialchars($videoKey) ?>">
             <span class="store-video-hub-preview">
-                <img src="<?= htmlspecialchars(store_video_path($videoKey, 'jpg')) ?>" alt="" loading="lazy" decoding="async">
+                <img src="<?= htmlspecialchars(store_video_path($videoKey, 'jpg')) ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" loading="lazy" decoding="async">
                 <span class="store-video-hub-play" aria-hidden="true"><span class="material-symbols-outlined">play_arrow</span></span>
             </span>
-            <span class="store-video-hub-title"><?= htmlspecialchars($video['title']) ?></span>
+            <span class="store-video-hub-title" id="video-title-<?= htmlspecialchars($videoKey) ?>"><?= htmlspecialchars($video['title']) ?></span>
         </a>
         <?php endforeach; ?>
     </div>

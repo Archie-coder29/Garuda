@@ -3,21 +3,25 @@
 const STORE_VIDEOS = [
     'garuda-launch' => [
         'title' => 'Garuda Toys Website Launch',
+        'poster_alt' => 'Garuda Toys website launch poster on a black gate',
         'description' => 'A look back at how we announced the launch of the Garuda Toys website.',
         'target' => './#garuda-launch-video',
     ],
     'building-blocks' => [
         'title' => 'A Closer Look at Building Blocks',
+        'poster_alt' => 'Colorful building blocks scattered across a tiled floor',
         'description' => 'See the colorful pieces up close before exploring the toy collection.',
         'target' => 'shop#building-blocks-video',
     ],
     'screen-free-play' => [
         'title' => 'Screen-Free Play with a Toy Car',
+        'poster_alt' => 'Green toy sports car on a smooth floor',
         'description' => 'Watch a toy car in action for a simple play idea away from the screen.',
         'target' => null,
     ],
     'animal-jumping' => [
         'title' => 'Animal Jumping in Action',
+        'poster_alt' => 'Presenter standing beside green and pink animal bouncers',
         'description' => 'See the green and pink animal bouncers and how they move during play.',
         'target' => 'shop#animal-jumping-video',
     ],
