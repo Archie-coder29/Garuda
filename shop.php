@@ -304,10 +304,7 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 
 <section id="toy-demos" class="store-video-section" aria-labelledby="toy-demos-heading">
     <h2 id="toy-demos-heading" class="store-video-heading">Watch the Toys in Action</h2>
-    <div class="store-video-grid">
-        <?php render_store_video_card('building-blocks', 'product/2-balok-susun-edukatif', 'View building blocks'); ?>
-        <?php render_store_video_card('screen-free-play', 'product/1-diecast-mobil-balap', 'See a toy race car'); ?>
-    </div>
+    <?php render_store_video_card('building-blocks', [['product/2-balok-susun-edukatif', 'View building blocks']]); ?>
 </section>
 
 <!-- Mobile Educational Trust & Brand Heritage Card (< md) -->

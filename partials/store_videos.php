@@ -59,7 +59,7 @@ function render_store_video(string $key): void {
     <?php
 }
 
-function render_store_video_card(string $key, string $href, string $linkLabel): void {
+function render_store_video_card(string $key, array $links): void {
     $video = STORE_VIDEOS[$key];
     ?>
     <figure id="<?= htmlspecialchars($key) ?>-video" class="store-video-section store-video-card">
@@ -67,7 +67,11 @@ function render_store_video_card(string $key, string $href, string $linkLabel): 
         <figcaption>
             <h3><?= htmlspecialchars($video['title']) ?></h3>
             <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
-            <a class="store-video-link" href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($linkLabel) ?> <span aria-hidden="true">&rarr;</span></a>
+            <div class="store-video-links">
+                <?php foreach ($links as [$href, $linkLabel]): ?>
+                <a class="store-video-link" href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($linkLabel) ?> <span aria-hidden="true">&rarr;</span></a>
+                <?php endforeach; ?>
+            </div>
         </figcaption>
     </figure>
     <?php

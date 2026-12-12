@@ -5,6 +5,7 @@ require 'partials/article_links.php';
 require 'partials/routes.php';
 require 'partials/site.php';
 require 'partials/article_translation.php';
+require 'partials/store_videos.php';
 $articleLanguage = article_language();
 
 // Published articles, newest first
@@ -40,6 +41,15 @@ foreach (array_chunk($articles, 12, true) as $batch) {
     }
 }
 $featured = $articles[0] ?? null;
+$articlesBySlug = array_column($articles, null, 'slug');
+$screenTimeGuide = null;
+foreach (['reduce-screen-time-for-kids', 'impact-of-gadget-use-on-early-childhood'] as $slug) {
+    $candidate = $articlesBySlug[$slug] ?? null;
+    if ($candidate && article_external_url($candidate['external_url'] ?? '') === '') {
+        $screenTimeGuide = article_path($candidate);
+        break;
+    }
+}
 
 function penulisInitials($nama) {
     $parts = preg_split('/\s+/', trim($nama));
@@ -89,6 +99,7 @@ $META_DESC = 'Parenting tips, Montessori guides, and reviews of non-toxic wooden
 $META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how to choose safe toys for babies, age-appropriate toys for children, wooden educational toys, parenting tips';
 $BASE = '';
 $ACTIVE = 'news';
+$USE_STORE_VIDEOS = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -129,6 +140,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]" aria-hidden="true">search</span>
 <input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search by keyword or topic..." aria-label="Search news by keyword or topic" type="search">
 </div>
+<a class="self-start text-primary font-label-lg font-semibold underline" href="#video-hub">Watch a screen-free play idea</a>
 </section>
 
 <?php if ($featured): $featuredImage = catalog_image_path($featured['gambar'] ?? null); ?>
@@ -200,6 +212,14 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 </section>
 
 <div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant" role="status">No news matches your search.</div>
+
+<section id="video-hub" class="store-video-section" aria-labelledby="video-hub-heading">
+    <h2 id="video-hub-heading" class="store-video-heading">Video Hub</h2>
+    <?php render_store_video_card('screen-free-play', [
+        [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'],
+        ['product/1-diecast-mobil-balap', 'View a toy race car'],
+    ]); ?>
+</section>
 
 </div>
 </div>

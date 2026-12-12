@@ -3,8 +3,8 @@
 }
 
 .store-video-card {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     overflow: hidden;
     border: 1px solid #eae2d7;
     border-radius: 1.25rem;
@@ -148,15 +148,18 @@
 }
 
 .store-video-copy { color: #4f453b; }
-.store-video-link { display: inline-block; margin-top: .875rem; color: #7a582f; font-weight: 600; text-decoration: underline; }
-.store-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.store-video-card figcaption { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
-.store-video-card h3 { font-size: 1.125rem; font-weight: 600; }
+.store-video-card figcaption { display: flex; flex-direction: column; justify-content: center; padding: clamp(1rem, 4vw, 2.25rem); }
+.store-video-card h3 { font-size: clamp(1.125rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.25; }
 .store-video-card figcaption p { margin: .375rem 0 0; }
-.store-video-card .store-video-link { align-self: flex-start; margin-top: auto; padding-top: .875rem; }
+.store-video-links { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1rem; }
+.store-video-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .45rem .875rem; border: 1px solid #cbb59e; border-radius: 99rem; color: #6a4927; font-size: .875rem; font-weight: 600; }
+.store-video-link:first-child { border-color: #7a582f; background: #7a582f; color: #fff; }
+.store-video-link:hover { background: #f6f0e9; }
+.store-video-link:first-child:hover { background: #5e4023; }
+.store-video-link:focus-visible { outline: 2px solid #7a582f; outline-offset: 3px; }
 
 @media (width < 48rem) {
-    .store-video-grid, .store-video-feature { grid-template-columns: minmax(0, 1fr); }
+    .store-video-card, .store-video-feature { grid-template-columns: minmax(0, 1fr); }
     .store-video-feature { background: radial-gradient(ellipse at 50% 88%, #845439, #523322 44%, #302119 77%); }
     .store-video-feature .store-video-media { width: min(100%, 11.25rem); }
     .store-video-feature--animal {
