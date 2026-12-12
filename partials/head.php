@@ -11,6 +11,7 @@ require_once __DIR__ . '/site.php';
  *   $ROBOTS - indexing directive
  *   $STRUCTURED_DATA - optional Schema.org data
  *   $USE_HOME_STYLES - load the compiled homepage stylesheet and preload the hero
+ *   $USE_STORE_VIDEOS - load the styles for store videos
  */
 $PAGE_TITLE    = isset($PAGE_TITLE) ? $PAGE_TITLE : 'Toko Mainan Garuda - Wooden Educational Toys';
 $META_DESC     = isset($META_DESC) ? $META_DESC : 'Shop SNI-certified, non-toxic wooden educational and Montessori toys handcrafted by Indonesian artisans. Safe, natural toys for every age.';
@@ -49,6 +50,9 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <meta name="twitter:description" content="<?= htmlspecialchars($META_DESC) ?>">
 <?php if (!empty($USE_HOME_STYLES)): ?>
 <link rel="stylesheet" href="assets/home.css?v=<?= filemtime(__DIR__ . '/../assets/home.css') ?>">
+<?php endif; ?>
+<?php if (!empty($USE_STORE_VIDEOS)): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($BASE ?? '') ?>assets/store-videos.css?v=<?= filemtime(__DIR__ . '/../assets/store-videos.css') ?>">
 <?php endif; ?>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">

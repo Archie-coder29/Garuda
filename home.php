@@ -4,6 +4,7 @@ require 'koneksi.php';
 require 'partials/site.php';
 require_once 'partials/routes.php';
 require_once 'partials/faq_articles.php';
+require 'partials/store_videos.php';
 
 $homeFaq = require 'partials/home_faq.php';
 $faqRecommendations = faq_articles_for_home($conn, $homeFaq);
@@ -12,7 +13,7 @@ $faqRecommendations = faq_articles_for_home($conn, $homeFaq);
 $featured = mysqli_query($conn, "SELECT * FROM products ORDER BY id DESC LIMIT 4");
 $featuredArticle = null;
 try {
-    $articleResult = mysqli_query($conn, "SELECT id, judul, slug, gambar, alt_gambar FROM articles
+    $articleResult = mysqli_query($conn, "SELECT * FROM articles
         WHERE LOWER(status) = 'published' AND (external_url IS NULL OR TRIM(external_url) = '')
         ORDER BY tanggal_rilis DESC, id DESC LIMIT 1");
     $featuredArticle = $articleResult ? mysqli_fetch_assoc($articleResult) : null;
@@ -35,6 +36,7 @@ $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic woo
 $BASE = '';
 $ACTIVE = 'home';
 $USE_HOME_STYLES = true;
+$USE_STORE_VIDEOS = true;
 $screenTimeArticlePath = 'news/impact-of-gadget-use-on-early-childhood';
 $heroSlides = [
     [
@@ -140,6 +142,19 @@ $collections = [
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
         <span class="home-holiday-swag"><i class="home-holiday-drop"></i></span>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="garuda-launch-video" class="home-store-section store-video-section" aria-labelledby="garuda-launch-heading">
+  <div class="store-video-feature">
+    <div class="store-video-feature-copy">
+      <h2 id="garuda-launch-heading">Garuda Toys <span>Website Launch</span></h2>
+      <p class="store-video-copy"><?= htmlspecialchars(STORE_VIDEOS['garuda-launch']['description']) ?></p>
+      <a class="store-video-feature-cta" href="shop">Explore the toy collection <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="store-video-feature-media">
+      <?php render_store_video('garuda-launch'); ?>
     </div>
   </div>
 </section>

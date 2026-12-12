@@ -5,6 +5,7 @@ require 'partials/article_links.php';
 require 'partials/routes.php';
 require 'partials/site.php';
 require 'partials/article_translation.php';
+require 'partials/store_videos.php';
 $articleLanguage = article_language();
 
 // Published articles, newest first
@@ -18,6 +19,7 @@ foreach (array_chunk($articles, 12, true) as $batch) {
     $excerptIndexes = [];
     foreach ($batch as $index => $row) {
         $excerpt = trim(strip_tags($row['konten']));
+        $articles[$index]['original_title'] = $row['judul'];
         $articles[$index]['excerpt'] = mb_substr($excerpt, 0, 220) . (mb_strlen($excerpt) > 220 ? '…' : '');
         $strings[] = $row['judul'];
         if ($articles[$index]['excerpt'] !== '') {
@@ -39,6 +41,15 @@ foreach (array_chunk($articles, 12, true) as $batch) {
     }
 }
 $featured = $articles[0] ?? null;
+$videoHub = STORE_VIDEOS;
+$articlesBySlug = array_column($articles, null, 'slug');
+foreach (SCREEN_TIME_VIDEO_ARTICLES as $slug) {
+    $screenTimeArticle = $articlesBySlug[$slug] ?? null;
+    if ($screenTimeArticle && article_external_url($screenTimeArticle['external_url'] ?? '') === '') {
+        $videoHub['screen-free-play']['target'] = article_path($screenTimeArticle) . '#screen-free-play-video';
+        break;
+    }
+}
 
 function penulisInitials($nama) {
     $parts = preg_split('/\s+/', trim($nama));
@@ -67,6 +78,20 @@ function articleImageAlt($imagePath, $article) {
     $description = trim($article['alt_gambar'] ?? '');
     return $description !== '' ? $description : $article['judul'];
 }
+function articleSearchText(array $article): string {
+    $body = preg_replace('~<(script|style)\b[^>]*>.*?</\1\s*>~is', '', (string) ($article['konten'] ?? ''));
+    $body = preg_replace('~</?(?:br|div|p|h[1-6]|li|tr|td|th|blockquote|section|figure|figcaption)\b[^>]*>~i', ' ', $body);
+    $body = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+    return implode(' ', [
+        $article['judul'],
+        $article['original_title'],
+        $article['kategori'] ?? '',
+        $article['tags'] ?? '',
+        $article['excerpt'],
+        $body,
+    ]);
+}
 
 $CANONICAL_PATH = 'news';
 $PAGE_TITLE = 'News & Parenting Tips - Wooden Educational Toys | Toko Mainan Garuda';
@@ -74,6 +99,7 @@ $META_DESC = 'Parenting tips, Montessori guides, and reviews of non-toxic wooden
 $META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how to choose safe toys for babies, age-appropriate toys for children, wooden educational toys, parenting tips';
 $BASE = '';
 $ACTIVE = 'news';
+$USE_STORE_VIDEOS = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -110,14 +136,15 @@ $ACTIVE = 'news';
 Find parenting ideas, tips for developing motor skills, and guides to wooden toys made by Indonesian artisans.
 </p>
 <!-- News search -->
-<div class="relative max-w-lg mt-2">
-<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
-<input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search news..." type="text">
+<div class="relative max-w-lg mt-2" role="search">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]" aria-hidden="true">search</span>
+<input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search by keyword or topic..." aria-label="Search news by keyword or topic" type="search">
 </div>
+<a class="store-video-link self-start" href="#video-hub">Browse videos</a>
 </section>
 
 <?php if ($featured): $featuredImage = catalog_image_path($featured['gambar'] ?? null); ?>
-<section class="relative bg-surface-container-lowest rounded-lg p-space-md md:p-space-lg lg:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.04)]">
+<section class="relative bg-surface-container-lowest rounded-lg p-space-md md:p-space-lg lg:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.04)]" data-news-search="<?= htmlspecialchars(articleSearchText($featured)) ?>">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-10 items-center">
 <a href="<?= articleLink($featured) ?>"<?= articleTarget($featured) ?> class="lg:col-span-7 relative group overflow-hidden rounded-lg aspect-[16/10] bg-surface-container-high shadow-[0_8px_24px_rgba(0,0,0,0.06)] block">
 <img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="<?= htmlspecialchars($featuredImage) ?>" alt="<?= htmlspecialchars(articleImageAlt($featuredImage, $featured)) ?>">
@@ -152,7 +179,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <?php foreach ($grid as $row):
     $aimg = catalog_image_path($row['gambar'] ?? null);
 ?>
-<article class="news-item flex flex-col bg-surface-container-lowest rounded-lg p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgba(122,88,47,0.08)] transition-all duration-300 group" data-title="<?= htmlspecialchars(strtolower($row['judul']), ENT_QUOTES) ?>">
+<article class="flex flex-col bg-surface-container-lowest rounded-lg p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_40px_rgba(122,88,47,0.08)] transition-all duration-300 group" data-news-search="<?= htmlspecialchars(articleSearchText($row)) ?>">
 <a href="<?= articleLink($row) ?>"<?= articleTarget($row) ?> class="relative w-full aspect-[16/10] overflow-hidden rounded-2xl bg-surface-container-high mb-4 block">
 <img class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" src="<?= htmlspecialchars($aimg) ?>" alt="<?= htmlspecialchars(articleImageAlt($aimg, $row)) ?>" loading="lazy">
 <div class="absolute top-3 left-3 flex items-center gap-1.5">
@@ -184,7 +211,28 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <?php endif; ?>
 </section>
 
-<div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant">No news matches your search.</div>
+<div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant" role="status">No news matches your search.</div>
+
+<section id="video-hub" class="store-video-section" aria-labelledby="video-hub-heading">
+    <h2 id="video-hub-heading" class="store-video-heading">Video Hub</h2>
+    <div class="store-video-hub-grid">
+        <?php foreach ($videoHub as $videoKey => $video): ?>
+        <?php if ($video['target'] === null): ?>
+        <div class="store-video-hub-card">
+            <?php render_store_video($videoKey); ?>
+            <span class="store-video-hub-title"><?= htmlspecialchars($video['title']) ?></span>
+        </div>
+        <?php continue; endif; ?>
+        <a class="store-video-hub-card" href="<?= htmlspecialchars($video['target']) ?>">
+            <span class="store-video-hub-preview">
+                <img src="<?= htmlspecialchars(store_video_path($videoKey, 'jpg')) ?>" alt="" loading="lazy" decoding="async">
+                <span class="store-video-hub-play" aria-hidden="true"><span class="material-symbols-outlined">play_arrow</span></span>
+            </span>
+            <span class="store-video-hub-title"><?= htmlspecialchars($video['title']) ?></span>
+        </a>
+        <?php endforeach; ?>
+    </div>
+</section>
 
 </div>
 </div>
@@ -195,16 +243,32 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 
 <script src="assets/cart.js?v=3"></script>
 <script>
-document.getElementById('newsSearch')?.addEventListener('input', function (e) {
-  const q = e.target.value.toLowerCase();
-  let visible = 0;
-  document.querySelectorAll('.news-item').forEach(card => {
-    const match = (card.dataset.title || '').includes(q);
-    card.style.display = match ? 'flex' : 'none';
-    if (match) visible++;
-  });
-  document.getElementById('newsEmpty').classList.toggle('hidden', visible !== 0 || q === '');
-});
+const newsSearch = document.getElementById('newsSearch');
+const articlesGrid = document.getElementById('articlesGrid');
+const newsEmpty = document.getElementById('newsEmpty');
+const normalizeSearchText = value => value.toLowerCase().normalize('NFKD')
+  .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const searchableArticles = Array.from(document.querySelectorAll('[data-news-search]'), element => ({
+  element,
+  text: normalizeSearchText(element.dataset.newsSearch),
+}));
+
+function filterNews() {
+  const terms = normalizeSearchText(newsSearch.value).split(' ').filter(Boolean);
+  let hasMatch = false;
+  let gridHasMatch = false;
+  for (const { element, text } of searchableArticles) {
+    const matches = terms.every(term => text.includes(term));
+    element.style.display = matches ? '' : 'none';
+    hasMatch ||= matches;
+    gridHasMatch ||= matches && element.parentElement === articlesGrid;
+  }
+  articlesGrid.style.display = terms.length && !gridHasMatch ? 'none' : '';
+  newsEmpty.classList.toggle('hidden', terms.length === 0 || hasMatch);
+}
+
+newsSearch.addEventListener('input', filterNews);
+filterNews();
 </script>
 </body>
 </html>

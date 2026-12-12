@@ -5,6 +5,7 @@ require 'partials/article_links.php';
 require 'partials/routes.php';
 require 'partials/site.php';
 require 'partials/article_translation.php';
+require 'partials/store_videos.php';
 $articleLanguage = article_language();
 
 $slug = is_string($_GET['article'] ?? null) ? $_GET['article'] : '';
@@ -24,6 +25,7 @@ if ($a) {
 }
 
 $externalUrl = article_external_url($a['external_url'] ?? '');
+$USE_STORE_VIDEOS = $a && $externalUrl === '' && in_array(strtolower(trim($a['slug'] ?? '')), SCREEN_TIME_VIDEO_ARTICLES, true);
 $shareUrl = $a ? ($externalUrl ?: site_url(article_path($a))) : '';
 if ($a && $externalUrl === '') {
     $CANONICAL_PATH = article_path($a);
@@ -191,6 +193,15 @@ if ($a) {
     <?php else: ?>
         <?= $konten_html ?>
     <?php endif; ?></div>
+
+    <?php if ($USE_STORE_VIDEOS): ?>
+    <section id="screen-free-play-video" class="store-video-section store-video-reader" aria-labelledby="screen-free-play-heading">
+        <h2 id="screen-free-play-heading" class="store-video-heading"><?= htmlspecialchars(STORE_VIDEOS['screen-free-play']['title']) ?></h2>
+        <p class="store-video-copy"><?= htmlspecialchars(STORE_VIDEOS['screen-free-play']['description']) ?></p>
+        <?php render_store_video('screen-free-play', $BASE); ?>
+        <a class="store-video-link" href="<?= htmlspecialchars($BASE . 'shop') ?>">Explore educational toys</a>
+    </section>
+    <?php endif; ?>
 
     <!-- Tags -->
     <?php if (!empty($a['tags'])): ?>

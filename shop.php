@@ -37,6 +37,8 @@ $META_DESC = 'Shop educational toys by age or skill. Explore wooden toys, play s
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, age-appropriate toys for children, Indonesian handcrafted toys, SNI certified toys';
 $BASE = '';
 $ACTIVE = 'shop';
+$USE_STORE_VIDEOS = true;
+require 'partials/store_videos.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -269,6 +271,21 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 <p class="font-body-md">No products match your filters.</p>
 </div>
 <?php endif; ?>
+</section>
+
+<section id="toy-demos" class="store-video-section" aria-labelledby="toy-demos-heading">
+    <h2 id="toy-demos-heading" class="store-video-heading">Watch the Toys in Action</h2>
+    <div class="store-video-grid">
+        <?php foreach (['building-blocks', 'animal-jumping'] as $videoKey): $video = STORE_VIDEOS[$videoKey]; ?>
+        <figure id="<?= $videoKey ?>-video" class="store-video-section store-video-card<?= $videoKey === 'animal-jumping' ? ' store-video-card--portrait' : '' ?>">
+            <?php render_store_video($videoKey); ?>
+            <figcaption>
+                <h3><?= htmlspecialchars($video['title']) ?></h3>
+                <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
+            </figcaption>
+        </figure>
+        <?php endforeach; ?>
+    </div>
 </section>
 
 <!-- Mobile Educational Trust & Brand Heritage Card (< md) -->
