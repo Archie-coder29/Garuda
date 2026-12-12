@@ -2,7 +2,9 @@
     scroll-margin-top: calc(var(--store-header-height, 5rem) + 1rem);
 }
 
-.store-video-card, .store-video-hub-card {
+.store-video-card {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid #eae2d7;
     border-radius: 1.25rem;
@@ -60,7 +62,7 @@
 }
 
 .store-video-feature-cta:hover { background: #f1c591; }
-.store-video-feature-cta:focus-visible, .store-video-feature .store-video-player:focus-visible { outline: 2px solid #f3d5ac; outline-offset: 4px; }
+.store-video-feature-cta:focus-visible { outline: 2px solid #f3d5ac; outline-offset: 4px; }
 
 .store-video-feature-media { position: relative; display: grid; min-width: 0; place-items: center; }
 .store-video-feature-media::before {
@@ -74,14 +76,16 @@
     content: '';
 }
 
-.store-video-feature .store-video-player {
+.store-video-feature .store-video-media {
     width: min(100%, 13rem);
-    aspect-ratio: 9 / 16;
+    overflow: hidden;
     border: .375rem solid #2b1d15;
     border-radius: 1.25rem;
     box-shadow: 0 0 0 1px rgba(255, 235, 208, .3), 0 18px 38px rgba(24, 14, 8, .42);
 }
 
+.store-video-feature .store-video-player { aspect-ratio: 9 / 16; }
+.store-video-media { position: relative; }
 .store-video-player {
     display: block;
     width: 100%;
@@ -89,6 +93,35 @@
     background: #211a16;
     object-fit: contain;
 }
+
+.store-video-preview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    width: 100%;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: #211a16;
+    cursor: pointer;
+}
+
+.store-video-preview[hidden] { display: none; }
+.store-video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.store-video-preview:focus-visible, .store-video-player:focus-visible { outline: 2px solid #f3d5ac; outline-offset: -4px; }
+.store-video-play {
+    position: relative;
+    display: grid;
+    width: 3rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff0db;
+    color: #3f281b;
+    box-shadow: 0 4px 16px rgba(26, 18, 13, .35);
+}
+.store-video-play::before { width: .85rem; height: 1rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); content: ''; }
+.store-video-preview:hover .store-video-play { background: #f1c591; }
 
 .store-video-heading {
     margin: 0 0 .875rem;
@@ -99,25 +132,15 @@
 
 .store-video-copy { color: #4f453b; }
 .store-video-link { display: inline-block; margin-top: .875rem; color: #7a582f; font-weight: 600; text-decoration: underline; }
-.store-video-grid, .store-video-hub-grid { display: grid; gap: 1rem; }
-.store-video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.store-video-hub-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-.store-video-card figcaption { padding: 1rem; }
+.store-video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.store-video-card figcaption { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
 .store-video-card h3 { font-size: 1.125rem; font-weight: 600; }
 .store-video-card figcaption p { margin: .375rem 0 0; }
-.store-video-hub-card { display: block; color: inherit; transition: border-color .2s; }
-.store-video-hub-card:hover { border-color: #7a582f; }
-.store-video-hub-card:focus-visible { outline: 2px solid #7a582f; outline-offset: 2px; }
-.store-video-hub-preview { position: relative; display: block; }
-.store-video-hub-preview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #211a16; }
-.store-video-hub-play { position: absolute; right: .625rem; bottom: .625rem; display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: #fff; color: #7a582f; }
-.store-video-hub-title { display: block; padding: .75rem 1rem; font-weight: 600; }
-.store-video-reader { margin: 2rem 0; }
-.store-video-reader .store-video-player { margin-top: .875rem; border-radius: .875rem; }
+.store-video-card .store-video-link { align-self: flex-start; margin-top: auto; padding-top: .875rem; }
 
-@media (width < 40rem) {
+@media (width < 48rem) {
     .store-video-grid, .store-video-feature { grid-template-columns: minmax(0, 1fr); }
     .store-video-feature { background: radial-gradient(ellipse at 50% 88%, #845439, #523322 44%, #302119 77%); }
-    .store-video-feature .store-video-player { width: min(100%, 11.25rem); }
-    .store-video-card--portrait .store-video-player { aspect-ratio: 4 / 3; }
+    .store-video-feature .store-video-media { width: min(100%, 11.25rem); }
+    #animal-jumping-video .store-video-player { aspect-ratio: 4 / 3; }
 }

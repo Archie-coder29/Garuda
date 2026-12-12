@@ -5,7 +5,6 @@ require 'partials/article_links.php';
 require 'partials/routes.php';
 require 'partials/site.php';
 require 'partials/article_translation.php';
-require 'partials/store_videos.php';
 $articleLanguage = article_language();
 
 // Published articles, newest first
@@ -41,15 +40,6 @@ foreach (array_chunk($articles, 12, true) as $batch) {
     }
 }
 $featured = $articles[0] ?? null;
-$videoHub = STORE_VIDEOS;
-$articlesBySlug = array_column($articles, null, 'slug');
-foreach (SCREEN_TIME_VIDEO_ARTICLES as $slug) {
-    $screenTimeArticle = $articlesBySlug[$slug] ?? null;
-    if ($screenTimeArticle && article_external_url($screenTimeArticle['external_url'] ?? '') === '') {
-        $videoHub['screen-free-play']['target'] = article_path($screenTimeArticle) . '#screen-free-play-video';
-        break;
-    }
-}
 
 function penulisInitials($nama) {
     $parts = preg_split('/\s+/', trim($nama));
@@ -99,7 +89,6 @@ $META_DESC = 'Parenting tips, Montessori guides, and reviews of non-toxic wooden
 $META_KEYWORDS = 'best wooden toys for toddlers, Montessori toys benefits, how to choose safe toys for babies, age-appropriate toys for children, wooden educational toys, parenting tips';
 $BASE = '';
 $ACTIVE = 'news';
-$USE_STORE_VIDEOS = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -140,7 +129,7 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]" aria-hidden="true">search</span>
 <input id="newsSearch" class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container shadow-sm transition-all" placeholder="Search by keyword or topic..." aria-label="Search news by keyword or topic" type="search">
 </div>
-<a class="store-video-link self-start" href="#video-hub">Browse videos</a>
+<a id="video-hub" class="self-start text-primary font-label-lg font-semibold underline" href="./#garuda-launch-video">Browse videos on Home</a>
 </section>
 
 <?php if ($featured): $featuredImage = catalog_image_path($featured['gambar'] ?? null); ?>
@@ -212,27 +201,6 @@ Find parenting ideas, tips for developing motor skills, and guides to wooden toy
 </section>
 
 <div id="newsEmpty" class="hidden py-10 text-center text-on-surface-variant" role="status">No news matches your search.</div>
-
-<section id="video-hub" class="store-video-section" aria-labelledby="video-hub-heading">
-    <h2 id="video-hub-heading" class="store-video-heading">Video Hub</h2>
-    <div class="store-video-hub-grid">
-        <?php foreach ($videoHub as $videoKey => $video): ?>
-        <?php if ($video['target'] === null): ?>
-        <div class="store-video-hub-card">
-            <?php render_store_video($videoKey); ?>
-            <span class="store-video-hub-title"><?= htmlspecialchars($video['title']) ?></span>
-        </div>
-        <?php continue; endif; ?>
-        <a class="store-video-hub-card" href="<?= htmlspecialchars($video['target']) ?>" aria-labelledby="video-title-<?= htmlspecialchars($videoKey) ?>">
-            <span class="store-video-hub-preview">
-                <img src="<?= htmlspecialchars(store_video_path($videoKey, 'jpg')) ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" loading="lazy" decoding="async">
-                <span class="store-video-hub-play" aria-hidden="true"><span class="material-symbols-outlined">play_arrow</span></span>
-            </span>
-            <span class="store-video-hub-title" id="video-title-<?= htmlspecialchars($videoKey) ?>"><?= htmlspecialchars($video['title']) ?></span>
-        </a>
-        <?php endforeach; ?>
-    </div>
-</section>
 
 </div>
 </div>

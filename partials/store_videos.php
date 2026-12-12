@@ -5,42 +5,51 @@ const STORE_VIDEOS = [
         'title' => 'Garuda Toys Website Launch',
         'poster_alt' => 'Garuda Toys website launch poster on a black gate',
         'description' => 'A look back at how we announced the launch of the Garuda Toys website.',
-        'target' => './#garuda-launch-video',
     ],
     'building-blocks' => [
         'title' => 'A Closer Look at Building Blocks',
         'poster_alt' => 'Colorful building blocks scattered across a tiled floor',
         'description' => 'See the colorful pieces up close before exploring the toy collection.',
-        'target' => 'shop#building-blocks-video',
     ],
     'screen-free-play' => [
         'title' => 'Screen-Free Play with a Toy Car',
         'poster_alt' => 'Green toy sports car on a smooth floor',
         'description' => 'Watch a toy car in action for a simple play idea away from the screen.',
-        'target' => null,
     ],
     'animal-jumping' => [
         'title' => 'Animal Jumping in Action',
         'poster_alt' => 'Presenter standing beside green and pink animal bouncers',
         'description' => 'See the green and pink animal bouncers and how they move during play.',
-        'target' => 'shop#animal-jumping-video',
     ],
 ];
 
-const SCREEN_TIME_VIDEO_ARTICLES = ['reduce-screen-time-for-kids', 'impact-of-gadget-use-on-early-childhood'];
-
-function store_video_path(string $key, string $extension, string $base = ''): string {
-    return $base . 'assets/videos/' . $key . '.' . $extension;
+function store_video_article_links(mysqli $conn): array {
+    $result = $conn->query("SELECT id, slug FROM articles
+        WHERE LOWER(status) = 'published' AND (external_url IS NULL OR TRIM(external_url) = '')
+        AND slug IN ('reduce-screen-time-for-kids', 'impact-of-gadget-use-on-early-childhood', 'playtime-social-communication-skills')");
+    $links = [];
+    while ($result && ($article = $result->fetch_assoc())) {
+        $links[strtolower($article['slug'])] = article_path($article);
+    }
+    return $links;
 }
 
-function render_store_video(string $key, string $base = ''): void {
+function render_store_video(string $key): void {
     $video = STORE_VIDEOS[$key];
+    $id = 'store-player-' . $key;
+    $asset = 'assets/videos/' . $key;
     ?>
-    <video class="store-video-player" controls playsinline preload="none"
-        poster="<?= htmlspecialchars(store_video_path($key, 'jpg', $base)) ?>"
-        aria-label="<?= htmlspecialchars($video['title']) ?>">
-        <source src="<?= htmlspecialchars(store_video_path($key, 'mp4', $base)) ?>" type="video/mp4">
-        This browser does not support video playback.
-    </video>
+    <div class="store-video-media">
+        <video id="<?= htmlspecialchars($id) ?>" class="store-video-player" controls playsinline preload="none"
+            poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($video['title']) ?>">
+            <source src="<?= htmlspecialchars($asset . '.mp4') ?>" type="video/mp4">
+            This browser does not support video playback.
+        </video>
+        <button class="store-video-preview" type="button" aria-controls="<?= htmlspecialchars($id) ?>"
+            aria-label="Play <?= htmlspecialchars($video['title']) ?>" data-store-video-preview hidden>
+            <img src="<?= htmlspecialchars($asset . '.jpg') ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" loading="lazy" decoding="async">
+            <span class="store-video-play" aria-hidden="true"></span>
+        </button>
+    </div>
     <?php
 }
