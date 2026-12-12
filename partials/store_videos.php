@@ -60,17 +60,20 @@ function render_store_video_frame(string $key): void {
     $playerId = 'store-player-' . $key;
     $asset = 'assets/videos/' . $key;
     $videoFile = $asset . '.mp4';
+    $posterFile = $asset . '.jpg';
+    [$posterWidth, $posterHeight] = getimagesize(__DIR__ . '/../' . $posterFile) ?: [16, 9];
     ?>
     <figure class="store-video-frame">
         <div class="store-video-media">
             <video id="<?= htmlspecialchars($playerId) ?>" class="store-video-player" muted loop playsinline preload="none" tabindex="-1"
-                poster="<?= htmlspecialchars($asset . '.jpg') ?>" aria-label="<?= htmlspecialchars($title) ?>">
+                width="<?= $posterWidth ?>" height="<?= $posterHeight ?>"
+                poster="<?= htmlspecialchars($posterFile) ?>" aria-label="<?= htmlspecialchars($title) ?>">
                 <source src="<?= htmlspecialchars($videoFile) ?>?v=<?= filemtime(__DIR__ . '/../' . $videoFile) ?>" type="video/mp4">
                 This browser does not support video playback.
             </video>
             <button class="store-video-preview" type="button" aria-controls="<?= htmlspecialchars($playerId) ?>"
                 aria-label="Play <?= htmlspecialchars($title) ?>" data-store-video-preview hidden>
-                <img src="<?= htmlspecialchars($asset . '.jpg') ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" decoding="async">
+                <img src="<?= htmlspecialchars($posterFile) ?>" alt="<?= htmlspecialchars($video['poster_alt']) ?>" decoding="async">
                 <span class="store-video-play" aria-hidden="true"></span>
             </button>
         </div>

@@ -14,7 +14,6 @@
     --feature-light: #493120;
     --feature-accent: #e0b07e;
     --poster-width: 11.75rem;
-    --poster-ratio: 9 / 16;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -41,7 +40,6 @@
     --feature-light: #2d4f56;
     --feature-accent: #b7e1c5;
     --poster-width: 26rem;
-    --poster-ratio: 16 / 9;
 }
 
 .store-video-garland {
@@ -153,8 +151,12 @@
     margin: 0;
 }
 
-.store-video-media { position: relative; overflow: hidden; }
-.store-video-player { display: block; width: 100%; aspect-ratio: var(--poster-ratio); background: #16150f; object-fit: contain; }
+.store-video-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: clamp(.5rem, 1.2vw, .875rem);
+}
+.store-video-player { display: block; width: 100%; height: auto; background: #16150f; object-fit: contain; }
 
 .store-video-preview {
     position: absolute;
@@ -204,7 +206,6 @@
 }
 
 .store-video-feature--paired .store-video-frame, .store-video-companion { width: 100%; }
-#building-blocks-video { --poster-ratio: 16 / 9; }
 
 @media (width < 50rem) {
     .store-video-feature {
