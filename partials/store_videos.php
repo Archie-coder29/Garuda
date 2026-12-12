@@ -23,6 +23,14 @@ const STORE_VIDEOS = [
     ],
 ];
 
+function store_animal_jumping_product_path(mysqli $conn): ?string {
+    $result = $conn->query("SELECT id, nama_produk FROM products
+        WHERE LOWER(nama_produk) LIKE '%animal jumping%'
+        ORDER BY (LOWER(TRIM(nama_produk)) = 'animal jumping') DESC, id DESC LIMIT 1");
+    $product = $result ? $result->fetch_assoc() : null;
+    return $product ? product_path($product) : null;
+}
+
 function store_playtime_article_path(mysqli $conn): ?string {
     $result = $conn->query("SELECT id, slug FROM articles
         WHERE LOWER(status) = 'published' AND (external_url IS NULL OR TRIM(external_url) = '')
