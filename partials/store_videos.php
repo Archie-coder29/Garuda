@@ -53,3 +53,17 @@ function render_store_video(string $key): void {
     </div>
     <?php
 }
+
+function render_store_video_card(string $key, string $href, string $linkLabel): void {
+    $video = STORE_VIDEOS[$key];
+    ?>
+    <figure id="<?= htmlspecialchars($key) ?>-video" class="store-video-section store-video-card">
+        <?php render_store_video($key); ?>
+        <figcaption>
+            <h3><?= htmlspecialchars($video['title']) ?></h3>
+            <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
+            <a class="store-video-link" href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($linkLabel) ?> <span aria-hidden="true">&rarr;</span></a>
+        </figcaption>
+    </figure>
+    <?php
+}

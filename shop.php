@@ -1,6 +1,8 @@
 <?php
 session_start();
 require 'koneksi.php';
+require_once 'partials/routes.php';
+require 'partials/store_videos.php';
 
 // Filter inputs
 $f_kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : '';
@@ -37,6 +39,9 @@ $META_DESC = 'Shop educational toys by age or skill. Explore wooden toys, play s
 $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic wooden toys for kids, age-appropriate toys for children, Indonesian handcrafted toys, SNI certified toys';
 $BASE = '';
 $ACTIVE = 'shop';
+$USE_STORE_VIDEOS = true;
+$videoArticles = store_video_article_links($conn);
+$playtimeVideoArticle = $videoArticles['playtime-social-communication-skills'] ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -248,8 +253,9 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 </form>
 </section>
 
-<div class="hidden md:flex items-center justify-between">
-<span class="font-label-sm text-label-sm text-on-surface-variant">Showing <strong class="text-on-surface font-semibold"><?= $total_produk ?></strong> products</span>
+<div class="flex items-center justify-between gap-3">
+<span class="hidden md:inline font-label-sm text-label-sm text-on-surface-variant">Showing <strong class="text-on-surface font-semibold"><?= $total_produk ?></strong> products</span>
+<a class="text-primary font-label-lg font-semibold underline" href="#toy-demos">Watch toy demos</a>
 </div>
 
 <!-- =========================================================
@@ -269,6 +275,14 @@ Explore our collection of natural, educational, child-friendly wooden toys handc
 <p class="font-body-md">No products match your filters.</p>
 </div>
 <?php endif; ?>
+</section>
+
+<section id="toy-demos" class="store-video-section" aria-labelledby="toy-demos-heading">
+    <h2 id="toy-demos-heading" class="store-video-heading">Watch the Toys in Action</h2>
+    <div class="store-video-grid">
+        <?php render_store_video_card('building-blocks', 'product/2-balok-susun-edukatif', 'View building blocks'); ?>
+        <?php render_store_video_card('animal-jumping', $playtimeVideoArticle ?? '#productCatalogContainer', $playtimeVideoArticle ? 'Read about play and social skills' : 'Explore the toy collection'); ?>
+    </div>
 </section>
 
 <!-- Mobile Educational Trust & Brand Heritage Card (< md) -->

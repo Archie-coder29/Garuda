@@ -36,15 +36,8 @@ $META_KEYWORDS = 'wooden educational toys, Montessori wooden toys, non-toxic woo
 $BASE = '';
 $ACTIVE = 'home';
 $USE_HOME_STYLES = true;
+$USE_STORE_VIDEOS = true;
 $screenTimeArticlePath = 'news/impact-of-gadget-use-on-early-childhood';
-$videoArticles = store_video_article_links($conn);
-$screenTimeVideoArticle = $videoArticles['reduce-screen-time-for-kids'] ?? $videoArticles['impact-of-gadget-use-on-early-childhood'] ?? null;
-$playtimeVideoArticle = $videoArticles['playtime-social-communication-skills'] ?? null;
-$videoLinks = [
-    'building-blocks' => ['product/2-balok-susun-edukatif', 'View building blocks'],
-    'screen-free-play' => [$screenTimeVideoArticle ?? 'news', $screenTimeVideoArticle ? 'Read the screen time guide' : 'Browse parenting guides'],
-    'animal-jumping' => [$playtimeVideoArticle ?? 'shop', $playtimeVideoArticle ? 'Read about play and social skills' : 'Explore the toy collection'],
-];
 $heroSlides = [
     [
         'image' => 'home-banner-wooden-toys.webp', 'width' => 1376, 'height' => 768,
@@ -77,7 +70,6 @@ $collections = [
 <head>
 <?php include 'partials/head.php'; ?>
 <link rel="stylesheet" href="assets/home-motion.css?v=<?= filemtime(__DIR__ . '/assets/home-motion.css') ?>">
-<link rel="stylesheet" href="assets/store-videos.css?v=<?= filemtime(__DIR__ . '/assets/store-videos.css') ?>">
 </head>
 <body class="home-page bg-background font-body-md text-body-md text-on-surface antialiased">
 <script>window.BASE = ''; window.IS_LOGGED_IN = <?= isset($_SESSION['user_id']) ? 'true' : 'false' ?>;</script>
@@ -164,22 +156,6 @@ $collections = [
     <div class="store-video-feature-media">
       <?php render_store_video('garuda-launch'); ?>
     </div>
-  </div>
-</section>
-
-<section id="video-hub" class="home-store-section store-video-section" aria-labelledby="video-hub-heading">
-  <h2 id="video-hub-heading" class="store-video-heading">Watch the Toys in Action</h2>
-  <div class="store-video-grid">
-    <?php foreach ($videoLinks as $videoKey => [$href, $linkLabel]): $video = STORE_VIDEOS[$videoKey]; ?>
-    <figure id="<?= htmlspecialchars($videoKey) ?>-video" class="store-video-section store-video-card">
-      <?php render_store_video($videoKey); ?>
-      <figcaption>
-        <h3><?= htmlspecialchars($video['title']) ?></h3>
-        <p class="store-video-copy"><?= htmlspecialchars($video['description']) ?></p>
-        <a class="store-video-link" href="<?= htmlspecialchars($href) ?>"><?= htmlspecialchars($linkLabel) ?> <span aria-hidden="true">&rarr;</span></a>
-      </figcaption>
-    </figure>
-    <?php endforeach; ?>
   </div>
 </section>
 
@@ -284,6 +260,5 @@ $collections = [
 
 <script src="assets/cart.js?v=3" defer></script>
 <script src="assets/home-motion.js?v=<?= filemtime(__DIR__ . '/assets/home-motion.js') ?>" defer></script>
-<script src="assets/store-videos.js?v=<?= filemtime(__DIR__ . '/assets/store-videos.js') ?>" defer></script>
 </body>
 </html>

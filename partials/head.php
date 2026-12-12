@@ -50,6 +50,10 @@ $META_KEYWORDS = isset($META_KEYWORDS) ? $META_KEYWORDS : 'wooden educational to
 <?php if (!empty($USE_HOME_STYLES)): ?>
 <link rel="stylesheet" href="assets/home.css?v=<?= filemtime(__DIR__ . '/../assets/home.css') ?>">
 <?php endif; ?>
+<?php if (!empty($USE_STORE_VIDEOS)): ?>
+<link rel="stylesheet" href="assets/store-videos.css?v=<?= filemtime(__DIR__ . '/../assets/store-videos.css') ?>">
+<script src="assets/store-videos.js?v=<?= filemtime(__DIR__ . '/../assets/store-videos.js') ?>" defer></script>
+<?php endif; ?>
 <link href="https://fonts.googleapis.com" rel="preconnect">
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
