@@ -129,7 +129,7 @@ $collections = [
 </section>
 
 <div id="first-purchase" class="home-store-section" data-home-reveal>
-  <?php render_store_video_feature('garuda-launch', [['shop', 'Shop the collection']]); ?>
+  <?php render_store_video_feature('garuda-launch', ['shop', 'Shop the collection']); ?>
 </div>
 
 <!-- FEATURED PRODUCTS -->

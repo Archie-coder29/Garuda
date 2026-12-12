@@ -101,6 +101,11 @@ $BASE = '';
 $ACTIVE = 'news';
 $USE_STORE_VIDEOS = true;
 $toyCarProductPath = store_toy_car_product_path($conn);
+$screenTimeLink = [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'];
+$toyCarLink = [$toyCarProductPath ?? 'shop', $toyCarProductPath ? 'View a toy car' : 'Explore the toy collection'];
+[$primaryVideoLink, $secondaryVideoLink] = !$screenTimeGuide && $toyCarProductPath
+    ? [$toyCarLink, $screenTimeLink]
+    : [$screenTimeLink, $toyCarLink];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -114,10 +119,7 @@ $toyCarProductPath = store_toy_car_product_path($conn);
 
 <main class="w-full bg-background min-h-screen store-header-offset">
 <div id="video-hub" class="store-video-top store-video-section">
-    <?php render_store_video_feature('screen-free-play', [
-        [$screenTimeGuide ?? '#articlesGrid', $screenTimeGuide ? 'Read the screen time guide' : 'Browse parenting guides'],
-        [$toyCarProductPath ?? 'shop', $toyCarProductPath ? 'View a toy car' : 'Explore the toy collection'],
-    ]); ?>
+    <?php render_store_video_feature('screen-free-play', $primaryVideoLink, [$secondaryVideoLink]); ?>
 </div>
 <div class="flex flex-col w-full">
 <div class="relative w-full overflow-hidden">
