@@ -137,7 +137,7 @@ $collections = [
   </div>
 </section>
 
-<div id="first-purchase" class="home-store-section" data-home-reveal>
+<div id="first-purchase" class="home-store-section" data-home-reveal data-store-video-sequence>
   <?php render_store_video_feature('garuda-launch', ['shop', 'Shop the collection'], [], ['first-purchase-promo']); ?>
 </div>
 

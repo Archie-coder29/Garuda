@@ -33,58 +33,89 @@ function syncStoreVideoCrops(player, media) {
 }
 
 const storeVideoPlayers = document.querySelectorAll('.store-video-player');
+const playbackGroups = new Map();
+
 storeVideoPlayers.forEach(player => {
+  const group = player.closest('[data-store-video-sequence]') ?? player;
   const media = player.parentElement;
-  const preview = media.querySelector('[data-store-video-preview]');
-  const sound = media.querySelector('[data-store-video-sound]');
+  if (!playbackGroups.has(group)) playbackGroups.set(group, []);
+  playbackGroups.get(group).push({
+    player,
+    media,
+    preview: media.querySelector('[data-store-video-preview]'),
+    sound: media.querySelector('[data-store-video-sound]'),
+  });
+});
 
-  if (media.dataset.storeVideoCrops) syncStoreVideoCrops(player, media);
+playbackGroups.forEach(clips => {
+  let activeIndex = 0;
+  let inView = !allowStoreVideoAutoplay;
 
-  player.addEventListener('playing', () => {
-    if (document.activeElement === preview) player.focus({ preventScroll: true });
-    preview.hidden = true;
-    sound.hidden = false;
-  });
-  preview.addEventListener('click', () => {
-    player.play().catch(() => {});
-  });
-  player.addEventListener('volumechange', () => {
-    sound.setAttribute('aria-pressed', String(!player.muted));
-    sound.firstElementChild.textContent = player.muted ? 'volume_off' : 'volume_up';
-  });
-  sound.addEventListener('click', () => {
-    if (!player.muted) {
-      player.muted = true;
-      return;
+  function playCurrent() {
+    const clip = clips[activeIndex];
+    clip.player.play().catch(() => {
+      if (inView && clips[activeIndex] === clip && clip.player.paused) clip.preview.hidden = false;
+    });
+  }
+
+  clips.forEach((clip, index) => {
+    const { player, media, preview, sound } = clip;
+
+    if (media.dataset.storeVideoCrops) syncStoreVideoCrops(player, media);
+
+    if (clips.length > 1) {
+      player.loop = false;
+      player.addEventListener('ended', () => {
+        if (activeIndex !== index) return;
+
+        sound.hidden = true;
+        activeIndex = (index + 1) % clips.length;
+        if (inView) playCurrent();
+      });
     }
 
-    storeVideoPlayers.forEach(other => {
-      if (other !== player) other.muted = true;
+    player.addEventListener('playing', () => {
+      if (document.activeElement === preview) player.focus({ preventScroll: true });
+      preview.hidden = true;
+      sound.hidden = false;
     });
-    player.muted = false;
-    player.play().catch(() => { player.muted = true; });
+    preview.addEventListener('click', () => {
+      if (activeIndex === index) playCurrent();
+    });
+    player.addEventListener('volumechange', () => {
+      sound.setAttribute('aria-pressed', String(!player.muted));
+      sound.firstElementChild.textContent = player.muted ? 'volume_off' : 'volume_up';
+    });
+    sound.addEventListener('click', () => {
+      if (activeIndex !== index) return;
+
+      if (!player.muted) {
+        player.muted = true;
+        return;
+      }
+
+      storeVideoPlayers.forEach(other => {
+        if (other !== player) other.muted = true;
+      });
+      player.muted = false;
+      player.play().catch(() => { player.muted = true; });
+    });
   });
 
   if (!allowStoreVideoAutoplay) {
-    preview.hidden = false;
+    clips[0].preview.hidden = false;
     return;
   }
 
   const visibleThreshold = 0.35;
-  let inView = false;
   const observer = new IntersectionObserver(([entry]) => {
     const visible = entry.intersectionRatio >= visibleThreshold;
     if (visible === inView) return;
 
     inView = visible;
-    if (!inView) {
-      player.pause();
-    } else {
-      player.play().catch(() => {
-        if (inView) preview.hidden = false;
-      });
-    }
+    if (inView) playCurrent();
+    else clips[activeIndex].player.pause();
   }, { threshold: visibleThreshold });
 
-  observer.observe(media);
+  observer.observe(clips[0].media);
 });
