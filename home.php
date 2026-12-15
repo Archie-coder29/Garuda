@@ -40,8 +40,7 @@ $USE_STORE_VIDEOS = true;
 $screenTimeArticlePath = 'news/impact-of-gadget-use-on-early-childhood';
 $heroSlides = [
     [
-        'image' => 'home-banner-wooden-toys.webp', 'width' => 1376, 'height' => 768,
-        'alt' => 'Wooden rainbow and puzzles', 'title' => 'Gift the Joy of Learning',
+        'video' => 'garuda-toys-hero', 'title' => 'Gift the Joy of Learning',
         'description' => 'Find wooden toys, play sets, and games for hands-on play. Browse by age or choose toys that build fine motor, sensory, or thinking skills.',
         'href' => 'shop', 'link' => 'Browse toys',
     ],
@@ -89,8 +88,12 @@ $collections = [
     </div>
     <div class="home-carousel-track">
       <?php foreach ($heroSlides as $index => $slide): ?>
-        <?php $heading = $index === 0 ? 'h1' : 'h2'; ?>
-        <div class="home-slide" role="group" aria-roledescription="slide" aria-label="<?= $index + 1 ?> of <?= count($heroSlides) ?>"<?= $index === 0 ? '' : ' aria-hidden="true" inert' ?>>
+        <?php
+        $heading = $index === 0 ? 'h1' : 'h2';
+        $hasVideo = isset($slide['video']);
+        ?>
+        <div class="home-slide<?= $hasVideo ? ' home-slide--video' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= $index + 1 ?> of <?= count($heroSlides) ?>"<?= $index === 0 ? '' : ' aria-hidden="true" inert' ?>>
+          <?php if (!$hasVideo): ?>
           <picture class="home-slide-photo">
             <?php if ($index !== 0): ?>
               <template>
@@ -100,11 +103,17 @@ $collections = [
               </template>
             <?php endif; ?>
           </picture>
+          <?php endif; ?>
           <div class="home-slide-copy">
             <<?= $heading ?> class="home-slide-title"><?= htmlspecialchars($slide['title']) ?></<?= $heading ?>>
             <p><?= htmlspecialchars($slide['description']) ?></p>
             <a class="home-slide-link<?= empty($slide['linkSlide']) ? '' : ' home-slide-link-full' ?>" href="<?= htmlspecialchars($slide['href']) ?>"><?= htmlspecialchars($slide['link']) ?> <span aria-hidden="true">&rarr;</span></a>
           </div>
+          <?php if ($hasVideo): ?>
+          <div class="home-slide-video">
+            <?php render_store_video_frame($slide['video']); ?>
+          </div>
+          <?php endif; ?>
         </div>
       <?php endforeach; ?>
     </div>
@@ -129,7 +138,7 @@ $collections = [
 </section>
 
 <div id="first-purchase" class="home-store-section" data-home-reveal>
-  <?php render_store_video_feature('garuda-launch', ['shop', 'Shop the collection']); ?>
+  <?php render_store_video_feature('garuda-launch', ['shop', 'Shop the collection'], [], ['first-purchase-promo']); ?>
 </div>
 
 <!-- FEATURED PRODUCTS -->

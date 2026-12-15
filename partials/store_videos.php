@@ -1,12 +1,20 @@
 <?php
 
 const STORE_VIDEOS = [
+    'garuda-toys-hero' => [
+        'title' => ['Garuda Toys', 'in Action'],
+        'poster_alt' => 'Two presenters talking at a table with a toy between them',
+    ],
     'garuda-launch' => [
         'title' => ['Garuda Toys', 'Website Launch'],
         'feature_title' => ['50% Off', 'Your First Purchase'],
         'label' => 'Garuda Toys Website Launch',
         'poster_alt' => 'Garuda Toys website launch poster on a black gate',
         'description' => 'Enjoy the discount across all our educational toy collections on your first Garuda Toys order.',
+    ],
+    'first-purchase-promo' => [
+        'title' => ['Garuda Toys', 'First Purchase Promo'],
+        'poster_alt' => 'A presenter reads a Garuda Toys promotional flyer in front of a gate',
     ],
     'building-blocks' => [
         'title' => ['Building Blocks', 'Up Close'],

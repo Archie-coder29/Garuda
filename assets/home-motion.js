@@ -18,6 +18,7 @@
 
   function canRotate() {
     return visible && !reducedMotion.matches && !document.hidden
+      && !slides[current].classList.contains('home-slide--video')
       && !carousel.querySelector(':focus-visible');
   }
 
@@ -33,8 +34,8 @@
     const slide = slides[next];
     const template = slide.querySelector('template');
     if (template) template.replaceWith(template.content);
-    const image = slide.querySelector('img');
-    if (!image.complete && image.decode) {
+    const image = slide.querySelector('.home-slide-photo img');
+    if (image && !image.complete && image.decode) {
       // Keep the current photo on screen while a new slide loads.
       await image.decode().catch(() => {});
     }
